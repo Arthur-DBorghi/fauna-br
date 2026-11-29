@@ -1,0 +1,14 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dados: PDFs, texto extraído e banco vetorial ficam fora do Git
+# (dá para recriar tudo rodando os scripts)
+dados/brutos/
+dados/processados/
+dados/chroma/
+
+# Sistema
+.DS_Store
+Thumbs.db
