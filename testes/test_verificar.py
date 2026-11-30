@@ -96,3 +96,16 @@ def test_nao_encontrei_e_ignorada():
 def test_ponto_de_vol_iv_nao_quebra_a_frase():
     r = "A extensão de ocorrência é de 1,72 km2 " + FONTE.format(208) + ". Ela se alimenta de centopeias e pequenos lagartos " + FONTE.format(209) + "."
     assert [s for s, _ in situacoes(r)] == ["ok", "ok"]
+
+
+def test_citacao_solta_no_meio_do_texto():
+    # "Vol." não pode quebrar a frase, e a citação sem parênteses conta
+    r = "Segundo o Livro Vermelho 2018, Vol. IV, p. 208, a extensão de ocorrência é de 1,72 km2 na ilha."
+    frases = verificar(r, TRECHOS)
+    assert len(frases) == 1
+    assert frases[0].citadas == ["208"] and frases[0].situacao == "ok"
+
+
+def test_frases_seguintes_ficam_no_mesmo_paragrafo():
+    r = "Ela come centopeias e pequenos lagartos " + FONTE.format(209) + ". Vive na Ilha dos Alcatrazes perto de São Sebastião " + FONTE.format(208) + "."
+    assert "\n" not in corrigir(r, verificar(r, TRECHOS))

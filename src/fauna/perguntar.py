@@ -12,6 +12,7 @@ import chromadb
 import ollama
 
 from fauna.config import CHROMA, COLECAO, FONTE_CURTA, MODELO_EMBEDDING, MODELO_LLM
+from fauna.guardas import RECUSA, nome_fora_dos_trechos
 from fauna.verificar import corrigir, relatorio, verificar
 
 K = 3  # quantos pedaços entram no prompt
@@ -51,7 +52,11 @@ def montar_prompt(pergunta: str, achados: list[dict]) -> str:
 
 
 def gerar(pergunta: str, achados: list[dict]) -> str:
-    """Resposta inteira de uma vez (sem streaming): é o que o verificador precisa."""
+    """Resposta inteira de uma vez (sem streaming): é o que o verificador precisa.
+    Antes de chamar o modelo, passa pela guarda de identidade (ver guardas.py)."""
+    ausente = nome_fora_dos_trechos(pergunta, [a["texto"] for a in achados])
+    if ausente:
+        return f"{RECUSA[:-1]}: os trechos encontrados não falam de “{ausente}”."
     r = ollama.chat(
         model=MODELO_LLM,
         messages=[

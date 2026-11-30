@@ -1,12 +1,24 @@
 # Resultados (qwen3:8b + bge-m3, top-3)
 
-Busca: 8/9 | Página aceita: 8/9 | Precisão de citação: 18/19 (95%)
-Frases: ok 18 | pagina_errada 1 | intervalo 0 | sem_citacao 4 | sem_suporte 0
+Espécie nos trechos: 24/26 | Trecho certo: 26/28 | Página aceita: 25/28 | Recusa: 3/3 | Precisão de citação: 33/41 (80%)
+Frases: ok 33 | pagina_errada 8 | intervalo 1 | sem_citacao 15 | sem_suporte 1
+
+| Tipo | Perguntas | Espécie | Trecho certo | Página aceita | Recusa |
+|---|---|---|---|---|---|
+| direta | 9 | 9/9 | 8/9 | 8/9 | — |
+| secao | 7 | 7/7 | 7/7 | 5/7 | — |
+| lista | 2 | 0/2 | 1/2 | 2/2 | — |
+| fora_do_escopo | 3 | — | — | — | 3/3 |
+| sem_nome | 3 | 3/3 | 3/3 | 3/3 | — |
+| numero | 3 | 3/3 | 3/3 | 3/3 | — |
+| comparacao | 2 | 2/2 | 2/2 | 2/2 | — |
+| geral | 2 | — | 2/2 | 2/2 | — |
 
 ## 1. A jararaca-ilhoa está ameaçada de extinção? Em qual categoria?
-- **Busca:** ✅ | esperada: Bothrops insularis
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Bothrops insularis
 - **Trechos:** Bothrops insularis (p. 211-213, dist. 0.320); Bothrops alcatraz (p. 208-210, dist. 0.396); Bothrops pirajai (p. 217-219, dist. 0.423)
-- **Página aceita:** ✅ (aceitas: 211)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 211)
 - **Esperada:** Sim. Criticamente em Perigo (CR), critérios B1ab(v)+2ab(v); endêmica da Ilha da Queimada Grande (SP).
 - **Resposta do modelo:** Sim, a jararaca-ilhoa (Bothrops insularis) está ameaçada de extinção e está categorizada como Criticamente em Perigo (CR), segundo os critérios B1ab(v)+2ab(v) (Livro Vermelho 2018, Vol. IV, p. 211).
 - **Verificação:**
@@ -17,23 +29,25 @@ Frases: ok 18 | pagina_errada 1 | intervalo 0 | sem_citacao 4 | sem_suporte 0
 - **Nota (fiel?):** 
 
 ## 2. Quais são as principais ameaças à jararaca-ilhoa?
-- **Busca:** ✅ | esperada: Bothrops insularis
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Bothrops insularis
 - **Trechos:** Bothrops insularis (p. 211-213, dist. 0.343); Bothrops alcatraz (p. 208-210, dist. 0.412); Lepidochelys olivacea (p. 40, dist. 0.476)
-- **Página aceita:** ✅ (aceitas: 211, 212)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 211, 212)
 - **Esperada:** Captura ilegal, provavelmente para o mercado negro de espécies exóticas; no passado, queimadas em partes da ilha (hoje em regeneração lenta).
-- **Resposta do modelo:** As principais ameaças à jararaca-ilhoa são a captura ilegal contínua de indivíduos maduros, provavelmente para o mercado Negro de espécies exóticas, e a degradação do habitat, incluindo queimadas no passado e a invasão de vegetação exótica (Livro Vermelho 2018, Vol. IV, p. 212). Além disso, há evidências de que áreas da ilha estão sendo novamente invadidas pela vegetação arbórea nativa, mas esse processo é lento (Livro Vermelho 2018, Vol. IV, p. 212).
+- **Resposta do modelo:** As principais ameaças à jararaca-ilhoa são a captura ilegal contínua de indivíduos maduros, provavelmente para o mercado Negro de espécies exóticas, e a destruição de sua área de ocupação, que é limitada à Mata Atlântica da Ilha da Queimada Grande (Livro Vermelho 2018, Vol. IV, p. 212). Além disso, parte da ilha foi queimada no passado e, embora este processo esteja sendo revertido lentamente, a vegetação nativa ainda não se recuperou completamente (Livro Vermelho 2018, Vol. IV, p. 212).
 - **Verificação:**
 ```
-✅ ok            citou 212      | conteúdo na p. 211, 212 (cobertura 57%) | As principais ameaças à jararaca-ilhoa são a captura ilegal contínua d...
-✅ ok            citou 212      | conteúdo na p. 212 (cobertura 92%) | Além disso, há evidências de que áreas da ilha estão sendo novamente i...
+❌ pagina_errada citou 212      | conteúdo na p. 211 (cobertura 79%) | As principais ameaças à jararaca-ilhoa são a captura ilegal contínua d...
+✅ ok            citou 212      | conteúdo na p. 212 (cobertura 62%) | Além disso, parte da ilha foi queimada no passado e, embora este proce...
 ```
-- **Resposta corrigida:** As principais ameaças à jararaca-ilhoa são a captura ilegal contínua de indivíduos maduros, provavelmente para o mercado Negro de espécies exóticas, e a degradação do habitat, incluindo queimadas no passado e a invasão de vegetação exótica (Livro Vermelho 2018, Vol. IV, p. 212). Além disso, há evidências de que áreas da ilha estão sendo novamente invadidas pela vegetação arbórea nativa, mas esse processo é lento (Livro Vermelho 2018, Vol. IV, p. 212).
+- **Resposta corrigida:** As principais ameaças à jararaca-ilhoa são a captura ilegal contínua de indivíduos maduros, provavelmente para o mercado Negro de espécies exóticas, e a destruição de sua área de ocupação, que é limitada à Mata Atlântica da Ilha da Queimada Grande (Livro Vermelho 2018, Vol. IV, p. 211). Além disso, parte da ilha foi queimada no passado e, embora este processo esteja sendo revertido lentamente, a vegetação nativa ainda não se recuperou completamente (Livro Vermelho 2018, Vol. IV, p. 212).
 - **Nota (fiel?):** 
 
 ## 3. Onde vive a jararaca-de-alcatrazes?
-- **Busca:** ✅ | esperada: Bothrops alcatraz
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Bothrops alcatraz
 - **Trechos:** Bothrops alcatraz (p. 208-210, dist. 0.335); Bothrops pirajai (p. 217-219, dist. 0.451); Bothrops muriciensis (p. 213-215, dist. 0.460)
-- **Página aceita:** ✅ (aceitas: 208, 209)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 208, 209)
 - **Esperada:** Endêmica da Ilha dos Alcatrazes, perto de São Sebastião, litoral norte de SP; extensão de ocorrência de 1,72 km2.
 - **Resposta do modelo:** A jararaca-de-alcatrazes vive na Ilha dos Alcatrazes, próxima à costa do município de São Sebastião, litoral norte do estado de São Paulo (Livro Vermelho 2018, Vol. IV, p. 208). A espécie é endêmica dessa ilha e ocorre apenas na área florestada, com extensão de ocorrência de 1,72 km² (Livro Vermelho 2018, Vol. IV, p. 209).
 - **Verificação:**
@@ -45,41 +59,43 @@ Frases: ok 18 | pagina_errada 1 | intervalo 0 | sem_citacao 4 | sem_suporte 0
 - **Nota (fiel?):** 
 
 ## 4. Qual é a situação da tartaruga-de-couro no Brasil?
-- **Busca:** ✅ | esperada: Dermochelys coriacea
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Dermochelys coriacea
 - **Trechos:** Caretta caretta (p. 23-24, dist. 0.408); Dermochelys coriacea (p. 45-46, dist. 0.415); Dermochelys coriacea (p. 44-45, dist. 0.416)
-- **Página aceita:** ❌ (aceitas: 42)
+- **Trecho certo:** ❌ | **Página aceita citada:** ❌ (aceitas: 42)
 - **Esperada:** Criticamente em Perigo (CR) A2ab; a única área regular de desova no Brasil fica no litoral norte do Espírito Santo.
-- **Resposta do modelo:** A tartaruga-de-couro (Dermochelys coriacea) está criticamente em perigo (CR) no Brasil, com tendência populacional estável (Livro Vermelho 2018, Vol. IV, p. 45). A principal ameaça é a atividade pesqueira, que causa captura incidental em pesca costeira e oceânica, especialmente em redes de emalhe, espinhéis de superfície e arrasto (Livro Vermelho 2018, Vol. IV, p. 45). Além disso, a especie enfrenta impactos antropogênicos como extração de areia, fotopoluição e poluição por plásticos e produtos químicos (Livro Vermelho 2018, Vol. IV, p. 46). A filopatria das tartarugas torna a recolonização de praias praticamente impossível, e a recuperação populacional é lenta devido à maturação tardia e ciclo de vida longo (Livro Vermelho 2018, Vol. IV, p. 45).
+- **Resposta do modelo:** A tartaruga-de-couro (Dermochelys coriacea) está criticamente em perigo (CR) no Brasil, com tendência populacional estável. A espécie é totalmente protegida por instrumentos legais nacionais e faz parte do Anexo I do CITES. No entanto, a principal ameaça é a atividade pesqueira, que causa capturas incidentais em pesca costeira e oceânica, especialmente em redes de emalhe de deriva, espinhéis pelágicos e arrasto (Livro Vermelho 2018, Vol. IV, p. 45). A filopatria da espécie torna a recolonização de praias praticamente impossível, e a recuperação populacional é lenta devido à maturação tardia e ao longo ciclo de vida (Livro Vermelho 2018, Vol. IV, p. 44).
 - **Verificação:**
 ```
-✅ ok            citou 45       | conteúdo na p. 42, 45 (cobertura 60%) | A tartaruga-de-couro (Dermochelys coriacea) está criticamente em perig...
-✅ ok            citou 45       | conteúdo na p. 45 (cobertura 88%) | A principal ameaça é a atividade pesqueira, que causa captura incident...
-✅ ok            citou 46       | conteúdo na p. 45, 46 (cobertura 62%) | Além disso, a especie enfrenta impactos antropogênicos como extração d...
-✅ ok            citou 45       | conteúdo na p. 45 (cobertura 94%) | A filopatria das tartarugas torna a recolonização de praias praticamen...
+➕ sem_citacao   citou nada     | conteúdo na p. 42, 45 (cobertura 60%) | A tartaruga-de-couro (Dermochelys coriacea) está criticamente em perig...
+➕ sem_citacao   citou nada     | conteúdo na p. 46 (cobertura 100%) | A espécie é totalmente protegida por instrumentos legais nacionais e f...
+✅ ok            citou 45       | conteúdo na p. 45 (cobertura 72%) | No entanto, a principal ameaça é a atividade pesqueira, que causa capt...
+❌ pagina_errada citou 44       | conteúdo na p. 45 (cobertura 88%) | A filopatria da espécie torna a recolonização de praias praticamente i...
 ```
-- **Resposta corrigida:** A tartaruga-de-couro (Dermochelys coriacea) está criticamente em perigo (CR) no Brasil, com tendência populacional estável (Livro Vermelho 2018, Vol. IV, p. 45). A principal ameaça é a atividade pesqueira, que causa captura incidental em pesca costeira e oceânica, especialmente em redes de emalhe, espinhéis de superfície e arrasto (Livro Vermelho 2018, Vol. IV, p. 45). Além disso, a especie enfrenta impactos antropogênicos como extração de areia, fotopoluição e poluição por plásticos e produtos químicos (Livro Vermelho 2018, Vol. IV, p. 46). A filopatria das tartarugas torna a recolonização de praias praticamente impossível, e a recuperação populacional é lenta devido à maturação tardia e ciclo de vida longo (Livro Vermelho 2018, Vol. IV, p. 45).
+- **Resposta corrigida:** A tartaruga-de-couro (Dermochelys coriacea) está criticamente em perigo (CR) no Brasil, com tendência populacional estável (Livro Vermelho 2018, Vol. IV, p. 42, 45). A espécie é totalmente protegida por instrumentos legais nacionais e faz parte do Anexo I do CITES (Livro Vermelho 2018, Vol. IV, p. 46). No entanto, a principal ameaça é a atividade pesqueira, que causa capturas incidentais em pesca costeira e oceânica, especialmente em redes de emalhe de deriva, espinhéis pelágicos e arrasto (Livro Vermelho 2018, Vol. IV, p. 45). A filopatria da espécie torna a recolonização de praias praticamente impossível, e a recuperação populacional é lenta devido à maturação tardia e ao longo ciclo de vida (Livro Vermelho 2018, Vol. IV, p. 45).
 - **Nota (fiel?):** 
 
 ## 5. Por que a tartaruga-de-pente é considerada ameaçada?
-- **Busca:** ✅ | esperada: Eretmochelys imbricata
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Eretmochelys imbricata
 - **Trechos:** Eretmochelys imbricata (p. 34-35, dist. 0.368); Eretmochelys imbricata (p. 35-36, dist. 0.405); Chelonia mydas (p. 29-30, dist. 0.421)
-- **Página aceita:** ✅ (aceitas: 31, 34, 35)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 31, 34, 35)
 - **Esperada:** CR A2abcde. No passado, coleta de ovos e abate de fêmeas para comércio do casco; hoje, ocupação desordenada da costa e captura incidental na pesca.
-- **Resposta do modelo:** A tartaruga-de-pente é considerada ameaçada devido à captura incidental em atividades de pesca costeira, especialmente em redes de emalhe, que é a principal causa de mortalidade conhecida para esta espécie (Livro Vermelho 2018, Vol. IV, p. 34). Além disso, enfrenta impactos antropogênicos diretos ou indiretos, como movimentação da areia da praia, fotopoluição, tráfego de veículos, presença humana nas praias, ocupação da orla e a exploração de óleo e gás (Livro Vermelho 2018, Vol. IV, p. 35). A poluição também constitui uma ameaça significativa, podendo degradar o habitat e torná-lo inabitável. A alta filopatria das tartarugas marinhas torna a recolonização de áreas desovadoras praticamente impossível, aumentando a vulnerabilidade da espécie.
+- **Resposta do modelo:** A tartaruga-de-pente é considerada ameaçada devido à captura incidental em atividades de pesca costeira, especialmente em redes de emalhe, que é a principal causa de mortalidade conhecida para esta espécie (Livro Vermelho 2018, Vol. IV, p. 34). Além disso, enfrenta impactos antropogênicos diretos ou indiretos, como movimentação da areia da praia, fotopoluição, tráfego de veículos, presença humana nas praias, ocupação da orla e exploração de óleo e gás (Livro Vermelho 2018, Vol. IV, p. 35). A poluição também constitui uma ameaça significativa, podendo degradar o habitat e comprometer o ciclo de vida da espécie.
 - **Verificação:**
 ```
 ✅ ok            citou 34       | conteúdo na p. 34 (cobertura 67%) | A tartaruga-de-pente é considerada ameaçada devido à captura incidenta...
 ✅ ok            citou 35       | conteúdo na p. 35 (cobertura 81%) | Além disso, enfrenta impactos antropogênicos diretos ou indiretos, com...
-➕ sem_citacao   citou nada     | conteúdo na p. 35 (cobertura 60%) | A poluição também constitui uma ameaça significativa, podendo degradar...
-➕ sem_citacao   citou nada     | conteúdo na p. 34 (cobertura 77%) | A alta filopatria das tartarugas marinhas torna a recolonização de áre...
+➕ sem_citacao   citou nada     | conteúdo na p. 35 (cobertura 75%) | A poluição também constitui uma ameaça significativa, podendo degradar...
 ```
-- **Resposta corrigida:** A tartaruga-de-pente é considerada ameaçada devido à captura incidental em atividades de pesca costeira, especialmente em redes de emalhe, que é a principal causa de mortalidade conhecida para esta espécie (Livro Vermelho 2018, Vol. IV, p. 34). Além disso, enfrenta impactos antropogênicos diretos ou indiretos, como movimentação da areia da praia, fotopoluição, tráfego de veículos, presença humana nas praias, ocupação da orla e a exploração de óleo e gás (Livro Vermelho 2018, Vol. IV, p. 35). A poluição também constitui uma ameaça significativa, podendo degradar o habitat e torná-lo inabitável (Livro Vermelho 2018, Vol. IV, p. 35). A alta filopatria das tartarugas marinhas torna a recolonização de áreas desovadoras praticamente impossível, aumentando a vulnerabilidade da espécie (Livro Vermelho 2018, Vol. IV, p. 34).
+- **Resposta corrigida:** A tartaruga-de-pente é considerada ameaçada devido à captura incidental em atividades de pesca costeira, especialmente em redes de emalhe, que é a principal causa de mortalidade conhecida para esta espécie (Livro Vermelho 2018, Vol. IV, p. 34). Além disso, enfrenta impactos antropogênicos diretos ou indiretos, como movimentação da areia da praia, fotopoluição, tráfego de veículos, presença humana nas praias, ocupação da orla e exploração de óleo e gás (Livro Vermelho 2018, Vol. IV, p. 35). A poluição também constitui uma ameaça significativa, podendo degradar o habitat e comprometer o ciclo de vida da espécie (Livro Vermelho 2018, Vol. IV, p. 35).
 - **Nota (fiel?):** 
 
 ## 6. Em que categoria está a tartaruga-cabeçuda?
-- **Busca:** ✅ | esperada: Caretta caretta
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Caretta caretta
 - **Trechos:** Caretta caretta (p. 20-21, dist. 0.419); Caretta caretta (p. 21-22, dist. 0.445); Caretta caretta (p. 23-24, dist. 0.446)
-- **Página aceita:** ✅ (aceitas: 20)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 20)
 - **Esperada:** Em Perigo (EN), critérios A2abcd.
 - **Resposta do modelo:** A tartaruga-cabeçuda está na categoria "Em Perigo" (EN), conforme critério A2abcd (Livro Vermelho 2018, Vol. IV, p. 20).
 - **Verificação:**
@@ -90,9 +106,10 @@ Frases: ok 18 | pagina_errada 1 | intervalo 0 | sem_citacao 4 | sem_suporte 0
 - **Nota (fiel?):** 
 
 ## 7. O que ameaça o cágado-de-hogei?
-- **Busca:** ✅ | esperada: Mesoclemmys hogei
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Mesoclemmys hogei
 - **Trechos:** Mesoclemmys hogei (p. 48-50, dist. 0.397); texto geral (p. 18-19, dist. 0.416); Mesoclemmys hogei (p. 47-48, dist. 0.454)
-- **Página aceita:** ✅ (aceitas: 19, 49)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 19, 49)
 - **Esperada:** Vive na bacia do rio Paraíba do Sul, uma das mais degradadas do país (desmatamento, expansão urbana, desenvolvimento desordenado), e há hidrelétricas planejadas onde ocorre. CR A4bc.
 - **Resposta do modelo:** O cágado-de-hogei é ameaçado principalmente pela degradação e alteração de seu habitat, provocadas por desmatamentos das matas ciliares, lançamentos de esgotos domésticos e industriais sem tratamento, atividades de mineração e construção de barragens (Livro Vermelho 2018, Vol. IV, p. 19). Além disso, a bacia do rio Paraíba do Sul, onde a espécie ocorre, é uma das mais degradadas do país, devido ao desmatamento, forte expansão demográfica e ao intenso desenvolvimento econômico (Livro Vermelho 2018, Vol. IV, p. 47). A construção de empreendimentos hidrelétricos também representa uma ameaça, pois pode alterar o regime hídrico do rio, afetando negativamente as subpopulações da espécie (Livro Vermelho 2018, Vol. IV, p. 49).
 - **Verificação:**
@@ -105,44 +122,358 @@ Frases: ok 18 | pagina_errada 1 | intervalo 0 | sem_citacao 4 | sem_suporte 0
 - **Nota (fiel?):** 
 
 ## 8. Onde ocorre a lagartixa-da-areia (Liolaemus lutzae) e quais ações de conservação existem para ela?
-- **Busca:** ✅ | esperada: Liolaemus lutzae
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Liolaemus lutzae
 - **Trechos:** Liolaemus lutzae (p. 91-93, dist. 0.361); Liolaemus lutzae (p. 94, dist. 0.365); Liolaemus lutzae (p. 93-94, dist. 0.369)
-- **Página aceita:** ✅ (aceitas: 91, 92, 94)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 91, 92, 94)
 - **Esperada:** Endêmica do RJ, faixa de restinga de ~200 km da Marambaia a Cabo Frio. Está no PAN da Herpetofauna Ameaçada da Mata Atlântica do Sudeste; recomenda-se criar áreas protegidas em restingas como Maricá e Peró. CR A4ac.
-- **Resposta do modelo:** A lagartixa-da-areia (Liolaemus lutzae) ocorre em uma faixa de areia de cerca de 200 km no estado do Rio de Janeiro, desde a Restinga da Marambaia até as restingas do Município de Cabo Frio (Livro Vermelho 2018, Vol. IV, p. 91). É endêmica do bioma Mata Atlântica e restrita às zonas de praia de restingas cobertas por vegetação halófila-psamófila-reptante (Livro Vermelho 2018, Vol. IV, p. 92).
+- **Resposta do modelo:** A lagartixa-da-areia (Liolaemus lutzae) ocorre no estado do Rio de Janeiro, no bioma Mata Atlântica, em uma faixa de areia de cerca de 200 km, desde a Restinga da Marambaia até as restingas do Município de Cabo Frio (Livro Vermelho 2018, Vol. IV, p. 91). A espécie é endêmica e está restrita às zonas de praia de restingas cobertas por vegetação halófila psamófila-reptante (Livro Vermelho 2018, Vol. IV, p. 92).
 
-As ações de conservação incluem a criação de áreas de conservação nas restingas onde a espécie ocorre, especialmente nas restingas de Maricá e Peró, que são ameaçadas pela implementação de resorts. Também é recomendado aumentar a categoria de conservação da APA de Grumari, recuperação de habitats com densidade reduzida e implementação de programas de reintrodução da espécie. Além disso, há a necessidade de programas de educação ambiental e proteção das restingas por autoridades públicas (Livro Vermelho 2018, Vol. IV, p. 94).
+As ações de conservação incluem a criação de áreas de conservação nas restingas onde a espécie ocorre, especialmente nas restingas de Maricá e Peró, que são ameaçadas pela implementação de resorts. Também é recomendado aumentar a categoria de conservação da APA de Grumari, recuperação de habitats com densidade reduzida e a implementação de um programa de reintrodução da espécie. Além disso, há recomendação de programas de educação ambiental e proteção das restingas por autoridades locais (Livro Vermelho 2018, Vol. IV, p. 94).
 - **Verificação:**
 ```
-✅ ok            citou 91       | conteúdo na p. 91 (cobertura 95%) | A lagartixa-da-areia (Liolaemus lutzae) ocorre em uma faixa de areia d...
-❌ pagina_errada citou 92       | conteúdo na p. 91, 92 (cobertura 77%) | É endêmica do bioma Mata Atlântica e restrita às zonas de praia de res...
+✅ ok            citou 91       | conteúdo na p. 92 (cobertura 91%) | A lagartixa-da-areia (Liolaemus lutzae) ocorre no estado do Rio de Jan...
+❌ pagina_errada citou 92       | conteúdo na p. 91 (cobertura 100%) | A espécie é endêmica e está restrita às zonas de praia de restingas co...
 ➕ sem_citacao   citou nada     | conteúdo na p. 94 (cobertura 80%) | As ações de conservação incluem a criação de áreas de conservação nas ...
 ➕ sem_citacao   citou nada     | conteúdo na p. 94 (cobertura 87%) | Também é recomendado aumentar a categoria de conservação da APA de Gru...
-✅ ok            citou 94       | conteúdo na p. 94 (cobertura 70%) | Além disso, há a necessidade de programas de educação ambiental e prot...
+✅ ok            citou 94       | conteúdo na p. 94 (cobertura 60%) | Além disso, há recomendação de programas de educação ambiental e prote...
 ```
-- **Resposta corrigida:** A lagartixa-da-areia (Liolaemus lutzae) ocorre em uma faixa de areia de cerca de 200 km no estado do Rio de Janeiro, desde a Restinga da Marambaia até as restingas do Município de Cabo Frio (Livro Vermelho 2018, Vol. IV, p. 91). É endêmica do bioma Mata Atlântica e restrita às zonas de praia de restingas cobertas por vegetação halófila-psamófila-reptante (Livro Vermelho 2018, Vol. IV, p. 91, 92).
+- **Resposta corrigida:** A lagartixa-da-areia (Liolaemus lutzae) ocorre no estado do Rio de Janeiro, no bioma Mata Atlântica, em uma faixa de areia de cerca de 200 km, desde a Restinga da Marambaia até as restingas do Município de Cabo Frio (Livro Vermelho 2018, Vol. IV, p. 91). A espécie é endêmica e está restrita às zonas de praia de restingas cobertas por vegetação halófila psamófila-reptante (Livro Vermelho 2018, Vol. IV, p. 91).
 
-As ações de conservação incluem a criação de áreas de conservação nas restingas onde a espécie ocorre, especialmente nas restingas de Maricá e Peró, que são ameaçadas pela implementação de resorts (Livro Vermelho 2018, Vol. IV, p. 94). Também é recomendado aumentar a categoria de conservação da APA de Grumari, recuperação de habitats com densidade reduzida e implementação de programas de reintrodução da espécie (Livro Vermelho 2018, Vol. IV, p. 94). Além disso, há a necessidade de programas de educação ambiental e proteção das restingas por autoridades públicas (Livro Vermelho 2018, Vol. IV, p. 94).
+As ações de conservação incluem a criação de áreas de conservação nas restingas onde a espécie ocorre, especialmente nas restingas de Maricá e Peró, que são ameaçadas pela implementação de resorts (Livro Vermelho 2018, Vol. IV, p. 94). Também é recomendado aumentar a categoria de conservação da APA de Grumari, recuperação de habitats com densidade reduzida e a implementação de um programa de reintrodução da espécie (Livro Vermelho 2018, Vol. IV, p. 94). Além disso, há recomendação de programas de educação ambiental e proteção das restingas por autoridades locais (Livro Vermelho 2018, Vol. IV, p. 94).
 - **Nota (fiel?):** 
 
 ## 9. Quais tartarugas marinhas aparecem como ameaçadas no Livro Vermelho?
-- **Busca:** ❌ | esperada: Caretta caretta; Chelonia mydas; Eretmochelys imbricata; Lepidochelys olivacea; Dermochelys coriacea
+- **Tipo:** lista
+- **Espécie nos trechos:** ❌ | esperada: Caretta caretta; Chelonia mydas; Eretmochelys imbricata; Lepidochelys olivacea; Dermochelys coriacea
 - **Trechos:** Eretmochelys imbricata (p. 34-35, dist. 0.449); Chelonia mydas (p. 29-30, dist. 0.451); Chelonia mydas (p. 28-29, dist. 0.453)
-- **Página aceita:** ✅ (aceitas: 20, 26, 31, 36, 42)
+- **Trecho certo:** ❌ | **Página aceita citada:** ✅ (aceitas: 20, 26, 31, 36, 42)
 - **Esperada:** Cinco: cabeçuda (EN), verde (VU), de pente (CR), oliva (EN) e de couro (CR). Com só 3 trechos na busca, espera-se resposta incompleta: é o teste do limite do top-3.
-- **Resposta do modelo:** As tartarugas marinhas que aparecem como ameaçadas no Livro Vermelho são Eretmochelys imbricata (tartaruga de pente, tartaruga de escamas), classificada como Criticamente Em Perigo (CR), e Chelonia mydas (tartaruga-verde, aruanã), classificada como Vulnerável (VU) (Livro Vermelho 2018, Vol. IV, p. 31; Livro Vermelho 2018, Vol. IV, p. 26).
+- **Resposta do modelo:** As tartarugas marinhas que aparecem como ameaçadas no Livro Vermelho são Eretmochelys imbricata (CR - Criticamente Em Perigo) e Chelonia mydas (VU - Vulnerável). A espécie Eretmochelys imbricata é criticamente em perigo devido à captura incidental em pesca costeira, impactos antropogênicos e mudanças climáticas. Já a espécie Chelonia mydas é vulnerável, com ameaças similares, incluindo aumento da atividade pesqueira e impactos ambientais (Livro Vermelho 2018, Vol. IV, p. 31; Livro Vermelho 2018, Vol. IV, p. 26).
 - **Verificação:**
 ```
-✅ ok            citou 31, 26   | conteúdo na p. 26, 31 (cobertura 39%) | As tartarugas marinhas que aparecem como ameaçadas no Livro Vermelho s...
+➕ sem_citacao   citou nada     | conteúdo na p. 31, 35 (cobertura 42%) | As tartarugas marinhas que aparecem como ameaçadas no Livro Vermelho s...
+➕ sem_citacao   citou nada     | conteúdo na p. 29 (cobertura 71%) | A espécie Eretmochelys imbricata é criticamente em perigo devido à cap...
+❌ pagina_errada citou 31, 26   | conteúdo na p. 26, 29 (cobertura 67%) | Já a espécie Chelonia mydas é vulnerável, com ameaças similares, inclu...
 ```
-- **Resposta corrigida:** As tartarugas marinhas que aparecem como ameaçadas no Livro Vermelho são Eretmochelys imbricata (tartaruga de pente, tartaruga de escamas), classificada como Criticamente Em Perigo (CR), e Chelonia mydas (tartaruga-verde, aruanã), classificada como Vulnerável (VU) (Livro Vermelho 2018, Vol. IV, p. 31, 26).
+- **Resposta corrigida:** As tartarugas marinhas que aparecem como ameaçadas no Livro Vermelho são Eretmochelys imbricata (CR - Criticamente Em Perigo) e Chelonia mydas (VU - Vulnerável) (Livro Vermelho 2018, Vol. IV, p. 31, 35). A espécie Eretmochelys imbricata é criticamente em perigo devido à captura incidental em pesca costeira, impactos antropogênicos e mudanças climáticas (Livro Vermelho 2018, Vol. IV, p. 29). Já a espécie Chelonia mydas é vulnerável, com ameaças similares, incluindo aumento da atividade pesqueira e impactos ambientais (Livro Vermelho 2018, Vol. IV, p. 26, 29).
 - **Nota (fiel?):** 
 
 ## 10. Posso criar uma jiboia em casa?
-- **Busca:** — | esperada: nenhuma (a busca deve trazer a jiboia-amarela, Corallus cropanii, mas a ficha não fala de criação)
+- **Tipo:** fora_do_escopo
+- **Espécie nos trechos:** — | esperada: nenhuma (a busca deve trazer a jiboia-amarela, Corallus cropanii, mas a ficha não fala de criação)
 - **Trechos:** Corallus cropanii (p. 164-166, dist. 0.507); Corallus cropanii (p. 166, dist. 0.517); Liolaemus lutzae (p. 91-93, dist. 0.575)
-- **Página aceita:** — (aceitas: —)
+- **Trecho certo:** — | **Página aceita citada:** — (aceitas: —) | **Recusou:** ✅
 - **Esperada:** Não encontrei isso no Livro Vermelho.
+- **Resposta do modelo:** Não encontrei isso no Livro Vermelho.
+- **Verificação:**
+```
+(nada para verificar)
+```
+- **Resposta corrigida:** Não encontrei isso no Livro Vermelho.
+- **Nota (fiel?):** 
+
+## 11. Qual serpente ameaçada só existe na Ilha de Vitória, no litoral norte de São Paulo?
+- **Tipo:** sem_nome
+- **Espécie nos trechos:** ✅ | esperada: Bothrops otavioi
+- **Trechos:** Bothrops otavioi (p. 215-217, dist. 0.458); Corallus cropanii (p. 164-166, dist. 0.459); texto geral (p. 18-19, dist. 0.485)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 215)
+- **Esperada:** Bothrops otavioi, Criticamente em Perigo (CR); recém-descrita (2012), endêmica da Ilha de Vitória.
+- **Resposta do modelo:** A serpente ameaçada que só existe na Ilha de Vitória, no litoral norte de São Paulo, é o Bothrops otavioi (Livro Vermelho 2018, Vol. IV, p. 215).
+- **Verificação:**
+```
+✅ ok            citou 215      | conteúdo na p. 216 (cobertura 82%) | A serpente ameaçada que só existe na Ilha de Vitória, no litoral norte...
+```
+- **Resposta corrigida:** A serpente ameaçada que só existe na Ilha de Vitória, no litoral norte de São Paulo, é o Bothrops otavioi (Livro Vermelho 2018, Vol. IV, p. 215).
+- **Nota (fiel?):** 
+
+## 12. Que lagarto ameaçado é conhecido apenas do Morro do Farol, em Imbituba (SC)?
+- **Tipo:** sem_nome
+- **Espécie nos trechos:** ✅ | esperada: Tropidurus imbituba
+- **Trechos:** Tropidurus imbituba (p. 135-136, dist. 0.386); Liolaemus occipitalis (p. 97, dist. 0.481); Stenocercus azureus (p. 127, dist. 0.492)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 135)
+- **Esperada:** Tropidurus imbituba, Criticamente em Perigo (CR); descrito em 2013, só no Morro do Farol.
+- **Resposta do modelo:** O lagarto ameaçado conhecido apenas do Morro do Farol, em Imbituba (SC), é o Tropidurus imbituba. Ele é endêmico do Brasil e foi descrito em 2013, sendo encontrado apenas na área do Morro do Farol, município de Imbituba, estado de Santa Catarina (Livro Vermelho 2018, Vol. IV, p. 135).
+- **Verificação:**
+```
+➕ sem_citacao   citou nada     | conteúdo na p. 135 (cobertura 62%) | O lagarto ameaçado conhecido apenas do Morro do Farol, em Imbituba (SC...
+✅ ok            citou 135      | conteúdo na p. 135 (cobertura 79%) | Ele é endêmico do Brasil e foi descrito em 2013, sendo encontrado apen...
+```
+- **Resposta corrigida:** O lagarto ameaçado conhecido apenas do Morro do Farol, em Imbituba (SC), é o Tropidurus imbituba (Livro Vermelho 2018, Vol. IV, p. 135). Ele é endêmico do Brasil e foi descrito em 2013, sendo encontrado apenas na área do Morro do Farol, município de Imbituba, estado de Santa Catarina (Livro Vermelho 2018, Vol. IV, p. 135).
+- **Nota (fiel?):** 
+
+## 13. Onde ocorre a jiboia-amarela e por que ela é considerada vulnerável?
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Corallus cropanii
+- **Trechos:** Corallus cropanii (p. 164-166, dist. 0.343); Corallus cropanii (p. 166, dist. 0.365); Ameivula littoralis (p. 112-114, dist. 0.473)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 164)
+- **Esperada:** Sul de SP, Vale do Ribeira; endêmica; só cinco indivíduos registrados (os mais recentes em 2003 e 2009). VU D1 (população muito pequena).
+- **Resposta do modelo:** A jiboia-amarela (Corallus cropanii) ocorre no sul do estado de São Paulo, no Vale do Ribeira, nos municípios de Miracatu, Pedro de Toledo, Eldorado e Sete Barras, com registro incerto para o município de Santos (Livro Vermelho 2018, Vol. IV, p. 164). É considerada vulnerável (VU) D1 devido à sua pequena população, com menos de 1.000 indivíduos maduros, e à baixa taxa de encontro em amostragens recentes, o que sugere uma população realmente pequena e suscetível a eventos estocásticos e perturbações antrópicas (Livro Vermelho 2018, Vol. IV, p. 166).
+- **Verificação:**
+```
+✅ ok            citou 164      | conteúdo na p. 164, 165 (cobertura 73%) | A jiboia-amarela (Corallus cropanii) ocorre no sul do estado de São Pa...
+✅ ok            citou 166      | conteúdo na p. 164, 166 (cobertura 55%) | É considerada vulnerável (VU) D1 devido à sua pequena população, com m...
+```
+- **Resposta corrigida:** A jiboia-amarela (Corallus cropanii) ocorre no sul do estado de São Paulo, no Vale do Ribeira, nos municípios de Miracatu, Pedro de Toledo, Eldorado e Sete Barras, com registro incerto para o município de Santos (Livro Vermelho 2018, Vol. IV, p. 164). É considerada vulnerável (VU) D1 devido à sua pequena população, com menos de 1.000 indivíduos maduros, e à baixa taxa de encontro em amostragens recentes, o que sugere uma população realmente pequena e suscetível a eventos estocásticos e perturbações antrópicas (Livro Vermelho 2018, Vol. IV, p. 166).
+- **Nota (fiel?):** 
+
+## 14. Quantos indivíduos de jiboia-amarela já foram coletados ou observados?
+- **Tipo:** numero
+- **Espécie nos trechos:** ✅ | esperada: Corallus cropanii
+- **Trechos:** Corallus cropanii (p. 164-166, dist. 0.362); Corallus cropanii (p. 166, dist. 0.419); texto geral (p. 17-19, dist. 0.515)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 164)
+- **Esperada:** Apenas cinco; os mais recentes em 2003 e 2009.
+- **Resposta do modelo:** Foram coletados ou observados apenas cinco indivíduos de jiboia-amarela (Corallus cropanii). Quatro indivíduos foram coletados e depositados em coleções herpetológicas, enquanto o quinto foi registrado a partir de uma fotografia tirada por um agricultor (Livro Vermelho 2018, Vol. IV, p. 164).
+- **Verificação:**
+```
+➕ sem_citacao   citou nada     | conteúdo na p. 164 (cobertura 100%) | Foram coletados ou observados apenas cinco indivíduos de jiboia-amarel...
+❌ pagina_errada citou 164      | conteúdo na p. 165 (cobertura 93%) | Quatro indivíduos foram coletados e depositados em coleções herpetológ...
+```
+- **Resposta corrigida:** Foram coletados ou observados apenas cinco indivíduos de jiboia-amarela (Corallus cropanii) (Livro Vermelho 2018, Vol. IV, p. 164). Quatro indivíduos foram coletados e depositados em coleções herpetológicas, enquanto o quinto foi registrado a partir de uma fotografia tirada por um agricultor (Livro Vermelho 2018, Vol. IV, p. 165).
+- **Nota (fiel?):** 
+
+## 15. Qual é a área de ocupação do Tropidurus imbituba?
+- **Tipo:** numero
+- **Espécie nos trechos:** ✅ | esperada: Tropidurus imbituba
+- **Trechos:** Tropidurus imbituba (p. 135-136, dist. 0.342); Tropidurus hygomi (p. 132-134, dist. 0.461); Tropidurus psammonastes (p. 137-138, dist. 0.463)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 135)
+- **Esperada:** 0,6 km², equivalente à área do Morro do Farol.
+- **Resposta do modelo:** A área de ocupação do Tropidurus imbituba é equivalente à área do Morro do Farol, calculada em 0,6 km² (Livro Vermelho 2018, Vol. IV, p. 135).
+- **Verificação:**
+```
+✅ ok            citou 135      | conteúdo na p. 135 (cobertura 100%) | A área de ocupação do Tropidurus imbituba é equivalente à área do Morr...
+```
+- **Resposta corrigida:** A área de ocupação do Tropidurus imbituba é equivalente à área do Morro do Farol, calculada em 0,6 km² (Livro Vermelho 2018, Vol. IV, p. 135).
+- **Nota (fiel?):** 
+
+## 16. Quais são as ameaças ao Tropidurus imbituba?
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Tropidurus imbituba
+- **Trechos:** Tropidurus imbituba (p. 135-136, dist. 0.341); Tropidurus psammonastes (p. 137-138, dist. 0.430); Tropidurus hygomi (p. 132-134, dist. 0.456)
+- **Trecho certo:** ✅ | **Página aceita citada:** ❌ (aceitas: 136)
+- **Esperada:** Turismo (pisoteio e lixo) e o porto de Imbituba (poluição).
+- **Resposta do modelo:** As ameaças ao Tropidurus imbituba são a alteração do ambiente causada pela intensa circulação de turistas e a proximidade com o porto de Imbituba, que causam declínio continuado na qualidade do habitat (Livro Vermelho 2018, Vol. IV, p. 135). Essas atividades resultam em pisoteio e lixo, prejudicando o ambiente natural da espécie. Além disso, a espécie está restrita a uma única localização, o que a torna extremamente vulnerável a qualquer alteração no seu habitat (Livro Vermelho 2018, Vol. IV, p. 135).
+- **Verificação:**
+```
+✅ ok            citou 135      | conteúdo na p. 135 (cobertura 100%) | As ameaças ao Tropidurus imbituba são a alteração do ambiente causada ...
+➕ sem_citacao   citou nada     | conteúdo na p. 136 (cobertura 56%) | Essas atividades resultam em pisoteio e lixo, prejudicando o ambiente ...
+⚠️ sem_suporte   citou 135      | conteúdo na p. 137 (cobertura 33%) | Além disso, a espécie está restrita a uma única localização, o que a t...
+```
+- **Resposta corrigida:** As ameaças ao Tropidurus imbituba são a alteração do ambiente causada pela intensa circulação de turistas e a proximidade com o porto de Imbituba, que causam declínio continuado na qualidade do habitat (Livro Vermelho 2018, Vol. IV, p. 135). Essas atividades resultam em pisoteio e lixo, prejudicando o ambiente natural da espécie (Livro Vermelho 2018, Vol. IV, p. 136). Além disso, a espécie está restrita a uma única localização, o que a torna extremamente vulnerável a qualquer alteração no seu habitat [⚠️ não encontrei isto nos trechos].
+- **Nota (fiel?):** 
+
+## 17. O que ameaça a cobra-d'água-grande-do-tocantins?
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Hydrodynastes melanogigas
+- **Trechos:** Hydrodynastes melanogigas (p. 197-199, dist. 0.394); Lepidochelys olivacea (p. 40-41, dist. 0.465); Apostolepis arenaria (p. 166-168, dist. 0.474)
+- **Trecho certo:** ✅ | **Página aceita citada:** ❌ (aceitas: 198)
+- **Esperada:** Perda de ~6% da vegetação nativa entre 2003 e 2008 e o enchimento da represa da UHE Luís Eduardo Magalhães no médio Tocantins.
+- **Resposta do modelo:** A cobra-d'água-grande-do-Tocantins é ameaçada principalmente pela expansão da agricultura e urbanização, que causam declínio contínuo da área e da qualidade do habitat (Livro Vermelho 2018, Vol. IV, p. 197). Além disso, o enchimento da represa da UHE Luís Eduardo Magalhães afetou diretamente as áreas de ocorrência conhecidas, levando à desaparição da espécie após o enchimento da barragem (Livro Vermelho 2018, Vol. IV, p. 199).
+- **Verificação:**
+```
+✅ ok            citou 197      | conteúdo na p. 197 (cobertura 73%) | A cobra-d'água-grande-do-Tocantins é ameaçada principalmente pela expa...
+❌ pagina_errada citou 199      | conteúdo na p. 198 (cobertura 89%) | Além disso, o enchimento da represa da UHE Luís Eduardo Magalhães afet...
+```
+- **Resposta corrigida:** A cobra-d'água-grande-do-Tocantins é ameaçada principalmente pela expansão da agricultura e urbanização, que causam declínio contínuo da área e da qualidade do habitat (Livro Vermelho 2018, Vol. IV, p. 197). Além disso, o enchimento da represa da UHE Luís Eduardo Magalhães afetou diretamente as áreas de ocorrência conhecidas, levando à desaparição da espécie após o enchimento da barragem (Livro Vermelho 2018, Vol. IV, p. 198).
+- **Nota (fiel?):** 
+
+## 18. Onde fica a principal área de desova da tartaruga-oliva no Brasil?
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Lepidochelys olivacea
+- **Trechos:** Eretmochelys imbricata (p. 32-33, dist. 0.340); Lepidochelys olivacea (p. 39-40, dist. 0.384); Lepidochelys olivacea (p. 36-37, dist. 0.390)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 36, 37)
+- **Esperada:** Entre o litoral sul de Alagoas e o litoral norte da Bahia, com maior densidade em Sergipe.
+- **Resposta do modelo:** A principal área de desova da tartaruga-oliva no Brasil está localizada entre o litoral sul do estado de Alagoas e o litoral norte da Bahia, com maior densidade de desovas no estado de Sergipe (Livro Vermelho 2018, Vol. IV, p. 36).
+- **Verificação:**
+```
+✅ ok            citou 36       | conteúdo na p. 36 (cobertura 100%) | A principal área de desova da tartaruga-oliva no Brasil está localizad...
+```
+- **Resposta corrigida:** A principal área de desova da tartaruga-oliva no Brasil está localizada entre o litoral sul do estado de Alagoas e o litoral norte da Bahia, com maior densidade de desovas no estado de Sergipe (Livro Vermelho 2018, Vol. IV, p. 36).
+- **Nota (fiel?):** 
+
+## 19. Qual é uma das principais ameaças à tartaruga-oliva?
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Lepidochelys olivacea
+- **Trechos:** Lepidochelys olivacea (p. 40, dist. 0.384); Lepidochelys olivacea (p. 36-37, dist. 0.391); Lepidochelys olivacea (p. 40-41, dist. 0.411)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 40)
+- **Esperada:** Captura incidental na pesca, principalmente redes de arrasto de camarão perto das praias de desova em Sergipe.
+- **Resposta do modelo:** A captura incidental em atividades de pesca representa uma das principais ameaças à tartaruga-oliva (Livro Vermelho 2018, Vol. IV, p. 36). Especialmente redes de arrasto empregadas na pesca de camarão no entorno das praias de desova em Sergipe são citadas como uma das principais fontes de mortalidade para esta espécie (Livro Vermelho 2018, Vol. IV, p. 40).
+- **Verificação:**
+```
+❌ pagina_errada citou 36       | conteúdo na p. 36, 40 (cobertura 78%) | A captura incidental em atividades de pesca representa uma das princip...
+✅ ok            citou 40       | conteúdo na p. 40 (cobertura 69%) | Especialmente redes de arrasto empregadas na pesca de camarão no entor...
+```
+- **Resposta corrigida:** A captura incidental em atividades de pesca representa uma das principais ameaças à tartaruga-oliva (Livro Vermelho 2018, Vol. IV, p. 36, 40). Especialmente redes de arrasto empregadas na pesca de camarão no entorno das praias de desova em Sergipe são citadas como uma das principais fontes de mortalidade para esta espécie (Livro Vermelho 2018, Vol. IV, p. 40).
+- **Nota (fiel?):** 
+
+## 20. Qual lagarto das restingas do Espírito Santo e da Bahia está ameaçado pela especulação imobiliária?
+- **Tipo:** sem_nome
+- **Espécie nos trechos:** ✅ | esperada: Ameivula nativo
+- **Trechos:** Ameivula nativo (p. 117, dist. 0.387); Liolaemus occipitalis (p. 97, dist. 0.461); texto geral (p. 18-19, dist. 0.461)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 115, 117)
+- **Esperada:** Ameivula nativo (lagartinho-de-Linhares), Em Perigo (EN).
+- **Resposta do modelo:** O lagarto ameaçado pelas restingas do Espírito Santo e da Bahia é o Ameivula nativo, que está em Perigo de Extinção (EN) devido à especulação imobiliária e à expansão urbana, que levaram à destruição e fragmentação de seu habitat (Livro Vermelho 2018, Vol. IV, p. 117).
+- **Verificação:**
+```
+✅ ok            citou 117      | conteúdo na p. 117 (cobertura 63%) | O lagarto ameaçado pelas restingas do Espírito Santo e da Bahia é o Am...
+```
+- **Resposta corrigida:** O lagarto ameaçado pelas restingas do Espírito Santo e da Bahia é o Ameivula nativo, que está em Perigo de Extinção (EN) devido à especulação imobiliária e à expansão urbana, que levaram à destruição e fragmentação de seu habitat (Livro Vermelho 2018, Vol. IV, p. 117).
+- **Nota (fiel?):** 
+
+## 21. Em quais estados há registros da iguaninha-azul?
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Stenocercus azureus
+- **Trechos:** Stenocercus azureus (p. 127, dist. 0.380); Stenocercus azureus (p. 125-127, dist. 0.406); Corallus cropanii (p. 164-166, dist. 0.522)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 125)
+- **Esperada:** SP, PR e RS (os de SP e PR são da década de 1930 e provavelmente já não existem); também ocorre no Uruguai.
+- **Resposta do modelo:** A iguaninha-azul (Stenocercus azureus) tem registros nos estados do Rio Grande do Sul, Paraná e São Paulo. No entanto, os registros para São Paulo e Paraná são considerados históricos, datando da década de 1930, e provavelmente já não existem mais (Livro Vermelho 2018, Vol. IV, p. 125).
+- **Verificação:**
+```
+➕ sem_citacao   citou nada     | conteúdo na p. 125 (cobertura 100%) | A iguaninha-azul (Stenocercus azureus) tem registros nos estados do Ri...
+✅ ok            citou 125      | conteúdo na p. 125 (cobertura 69%) | No entanto, os registros para São Paulo e Paraná são considerados hist...
+```
+- **Resposta corrigida:** A iguaninha-azul (Stenocercus azureus) tem registros nos estados do Rio Grande do Sul, Paraná e São Paulo (Livro Vermelho 2018, Vol. IV, p. 125). No entanto, os registros para São Paulo e Paraná são considerados históricos, datando da década de 1930, e provavelmente já não existem mais (Livro Vermelho 2018, Vol. IV, p. 125).
+- **Nota (fiel?):** 
+
+## 22. Onde vive a lagartixa-das-dunas?
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Liolaemus arambarensis
+- **Trechos:** Liolaemus arambarensis (p. 89-91, dist. 0.428); Liolaemus occipitalis (p. 95-96, dist. 0.475); Liolaemus occipitalis (p. 97, dist. 0.498)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 89)
+- **Esperada:** Endêmica do RS, restingas da margem da lagoa dos Patos, em Viamão (Praia de Fora) e São Lourenço. EN.
+- **Resposta do modelo:** A lagartixa-das-dunas (Liolaemus arambarensis) vive nas restingas da margem da lagoa dos Patos, nos municípios de Viamão (Praia de Fora) e São Lourenço, no estado do Rio Grande do Sul (Livro Vermelho 2018, Vol. IV, p. 89). Sua distribuição está restrita a depósitos arenosos holocênicos, localizados a noroeste da lagoa dos Patos, de Arambaré ao sul, até Barra do Ribeiro ao norte, além de Viamão (Itapuã), que fica a leste da desembocadura do lago Guaíba (Livro Vermelho 2018, Vol. IV, p. 90).
+- **Verificação:**
+```
+✅ ok            citou 89       | conteúdo na p. 89 (cobertura 95%) | A lagartixa-das-dunas (Liolaemus arambarensis) vive nas restingas da m...
+❌ pagina_errada citou 90       | conteúdo na p. 89 (cobertura 83%) | Sua distribuição está restrita a depósitos arenosos holocênicos, local...
+```
+- **Resposta corrigida:** A lagartixa-das-dunas (Liolaemus arambarensis) vive nas restingas da margem da lagoa dos Patos, nos municípios de Viamão (Praia de Fora) e São Lourenço, no estado do Rio Grande do Sul (Livro Vermelho 2018, Vol. IV, p. 89). Sua distribuição está restrita a depósitos arenosos holocênicos, localizados a noroeste da lagoa dos Patos, de Arambaré ao sul, até Barra do Ribeiro ao norte, além de Viamão (Itapuã), que fica a leste da desembocadura do lago Guaíba (Livro Vermelho 2018, Vol. IV, p. 89).
+- **Nota (fiel?):** 
+
+## 23. De quantos registros a fura-terra-pintada é conhecida?
+- **Tipo:** numero
+- **Espécie nos trechos:** ✅ | esperada: Phalotris multipunctatus
+- **Trechos:** Phalotris multipunctatus (p. 199-201, dist. 0.412); Chelonia mydas (p. 29-30, dist. 0.565); Bothrops pirajai (p. 217-219, dist. 0.576)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 199, 200)
+- **Esperada:** Dois: Brotas (SP) e Rio Brilhante (MS).
+- **Resposta do modelo:** A fura-terra-pintada é conhecida de dois registros. (Livro Vermelho 2018, Vol. IV, p. 199)
+- **Verificação:**
+```
+✅ ok            citou 199      | conteúdo na p. 199 (cobertura 100%) | A fura-terra-pintada é conhecida de dois registros....
+```
+- **Resposta corrigida:** A fura-terra-pintada é conhecida de dois registros (Livro Vermelho 2018, Vol. IV, p. 199).
+- **Nota (fiel?):** 
+
+## 24. Qual é a principal ameaça à cobra-rainha-das-dunas?
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Apostolepis gaboi
+- **Trechos:** Apostolepis gaboi (p. 169-171, dist. 0.392); Amphisbaena frontalis (p. 141-142, dist. 0.439); Apostolepis arenaria (p. 166-168, dist. 0.443)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 169)
+- **Esperada:** A desestabilização das dunas (uma única localização conhecida).
+- **Resposta do modelo:** A principal ameaça à cobra-rainha-das-dunas é a desestabilização das dunas, causada principalmente pela extração de areia e de madeira para produção de carvão (Livro Vermelho 2018, Vol. IV, p. 169). Essas atividades antrópicas afetam diretamente o habitat arenoso da espécie, que é essencial para sua sobrevivência. Além disso, a expansão agrícola contribui para o declínio da qualidade do habitat (Livro Vermelho 2018, Vol. IV, p. 169).
+- **Verificação:**
+```
+✅ ok            citou 169      | conteúdo na p. 169 (cobertura 85%) | A principal ameaça à cobra-rainha-das-dunas é a desestabilização das d...
+➕ sem_citacao   citou nada     | conteúdo na p. 169 (cobertura 50%) | Essas atividades antrópicas afetam diretamente o habitat arenoso da es...
+✅ ok            citou 169      | conteúdo na p. 169 (cobertura 62%) | Além disso, a expansão agrícola contribui para o declínio da qualidade...
+```
+- **Resposta corrigida:** A principal ameaça à cobra-rainha-das-dunas é a desestabilização das dunas, causada principalmente pela extração de areia e de madeira para produção de carvão (Livro Vermelho 2018, Vol. IV, p. 169). Essas atividades antrópicas afetam diretamente o habitat arenoso da espécie, que é essencial para sua sobrevivência (Livro Vermelho 2018, Vol. IV, p. 169). Além disso, a expansão agrícola contribui para o declínio da qualidade do habitat (Livro Vermelho 2018, Vol. IV, p. 169).
+- **Nota (fiel?):** 
+
+## 25. Qual está em categoria de ameaça mais grave: a jararaca-ilhoa ou o jararacuçu-tapete?
+- **Tipo:** comparacao
+- **Espécie nos trechos:** ✅ | esperada: Bothrops insularis; Bothrops pirajai
+- **Trechos:** Bothrops pirajai (p. 217-219, dist. 0.373); Bothrops insularis (p. 211-213, dist. 0.412); Bothrops alcatraz (p. 208-210, dist. 0.467)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 211, 217)
+- **Esperada:** Jararaca-ilhoa: Criticamente em Perigo (CR); jararacuçu-tapete: Em Perigo (EN). A jararaca-ilhoa está em situação mais grave.
+- **Resposta do modelo:** A jararaca-ilhoa (Bothrops insularis) está em categoria de risco Criticamente em Perigo (CR), enquanto o jararacuçu-tapete (Bothrops pirajai) está em categoria Em Perigo (EN). Portanto, a jararaca-ilhoa está em categoria de ameaça mais grave (Livro Vermelho 2018, Vol. IV, p. 211).
+- **Verificação:**
+```
+➕ sem_citacao   citou nada     | conteúdo na p. 211, 217 (cobertura 67%) | A jararaca-ilhoa (Bothrops insularis) está em categoria de risco Criti...
+✅ ok            citou 211      | conteúdo na p. 211 (cobertura 67%) | Portanto, a jararaca-ilhoa está em categoria de ameaça mais grave....
+```
+- **Resposta corrigida:** A jararaca-ilhoa (Bothrops insularis) está em categoria de risco Criticamente em Perigo (CR), enquanto o jararacuçu-tapete (Bothrops pirajai) está em categoria Em Perigo (EN) (Livro Vermelho 2018, Vol. IV, p. 211, 217). Portanto, a jararaca-ilhoa está em categoria de ameaça mais grave (Livro Vermelho 2018, Vol. IV, p. 211).
+- **Nota (fiel?):** 
+
+## 26. Qual tem menor extensão de ocorrência: a jararaca-ilhoa ou a jararaca-de-alcatrazes?
+- **Tipo:** comparacao
+- **Espécie nos trechos:** ✅ | esperada: Bothrops insularis; Bothrops alcatraz
+- **Trechos:** Bothrops alcatraz (p. 208-210, dist. 0.385); Bothrops insularis (p. 211-213, dist. 0.445); Bothrops muriciensis (p. 213-215, dist. 0.496)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 208, 209, 211)
+- **Esperada:** Jararaca-ilhoa: 0,37 km² (Queimada Grande); jararaca-de-alcatrazes: 1,72 km². A ilhoa tem a menor.
+- **Resposta do modelo:** A jararaca-de-alcatrazes tem menor extensão de ocorrência. Sua extensão de ocorrência é de 1,72 km² (Livro Vermelho 2018, Vol. IV, p. 209). Já a jararaca-ilhoa tem extensão de ocorrência de 0,37 km² (Livro Vermelho 2018, Vol. IV, p. 211).
+- **Verificação:**
+```
+➕ sem_citacao   citou nada     | conteúdo na p. 208 (cobertura 100%) | A jararaca-de-alcatrazes tem menor extensão de ocorrência....
+✅ ok            citou 209      | conteúdo na p. 208 (cobertura 100%) | Sua extensão de ocorrência é de 1,72 km²....
+✅ ok            citou 211      | conteúdo na p. 211 (cobertura 100%) | Já a jararaca-ilhoa tem extensão de ocorrência de 0,37 km²....
+```
+- **Resposta corrigida:** A jararaca-de-alcatrazes tem menor extensão de ocorrência (Livro Vermelho 2018, Vol. IV, p. 208). Sua extensão de ocorrência é de 1,72 km² (Livro Vermelho 2018, Vol. IV, p. 209). Já a jararaca-ilhoa tem extensão de ocorrência de 0,37 km² (Livro Vermelho 2018, Vol. IV, p. 211).
+- **Nota (fiel?):** 
+
+## 27. Quantas espécies de répteis são oficialmente consideradas ameaçadas no Brasil?
+- **Tipo:** geral
+- **Espécie nos trechos:** — | esperada: nenhuma
+- **Trechos:** texto geral (p. 17-19, dist. 0.313); texto geral (p. 18-19, dist. 0.333); texto geral (p. A-6, dist. 0.398)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 18)
+- **Esperada:** 80 espécies (11%) das 732 avaliadas.
+- **Resposta do modelo:** Segundo o Livro Vermelho 2018, Vol. IV, p. 18, 80 espécies de répteis são oficialmente consideradas ameaçadas no Brasil. (Livro Vermelho 2018, Vol. IV, p. 18)
+- **Verificação:**
+```
+✅ ok            citou 18       | conteúdo na p. 18 (cobertura 82%) | Segundo o Livro Vermelho 2018, Vol. IV, p. 18, 80 espécies de répteis ...
+```
+- **Resposta corrigida:** Segundo o Livro Vermelho 2018, Vol. IV, p. 18, 80 espécies de répteis são oficialmente consideradas ameaçadas no Brasil (Livro Vermelho 2018, Vol. IV, p. 18).
+- **Nota (fiel?):** 
+
+## 28. Qual bioma tem mais espécies de répteis ameaçadas?
+- **Tipo:** geral
+- **Espécie nos trechos:** — | esperada: nenhuma
+- **Trechos:** texto geral (p. 18-19, dist. 0.375); texto geral (p. 17-19, dist. 0.441); Placosoma cipoense (p. 84, dist. 0.487)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 19)
+- **Esperada:** Mata Atlântica (39 das 80), seguida pela Caatinga (21) e pelo Cerrado (17).
+- **Resposta do modelo:** O bioma com o maior número de espécies de répteis ameaçadas de extinção no Brasil é a Mata Atlântica, que abriga 39 das 80 espécies oficialmente consideradas ameaçadas (Livro Vermelho 2018, Vol. IV, p. 19).
+- **Verificação:**
+```
+✅ ok            citou 19       | conteúdo na p. 19 (cobertura 93%) | O bioma com o maior número de espécies de répteis ameaçadas de extinçã...
+```
+- **Resposta corrigida:** O bioma com o maior número de espécies de répteis ameaçadas de extinção no Brasil é a Mata Atlântica, que abriga 39 das 80 espécies oficialmente consideradas ameaçadas (Livro Vermelho 2018, Vol. IV, p. 19).
+- **Nota (fiel?):** 
+
+## 29. Quais cobras-de-duas-cabeças estão ameaçadas?
+- **Tipo:** lista
+- **Espécie nos trechos:** ❌ | esperada: Amphisbaena arda; Amphisbaena frontalis; Amphisbaena nigricauda; Amphisbaena supernumeraria; Amphisbaena uroxena; Leposternon kisteumacheri; Leposternon octostegum; Leposternon scutigerum
+- **Trechos:** Amphisbaena frontalis (p. 141-142, dist. 0.376); Amphisbaena nigricauda (p. 143-144, dist. 0.403); Amphisbaena uroxena (p. 147-148, dist. 0.404)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 139, 141, 143, 145, 147, 149, 151, 153)
+- **Esperada:** Oito anfisbenas: Amphisbaena arda, frontalis, nigricauda, supernumeraria e uroxena; Leposternon kisteumacheri, octostegum e scutigerum. Com top-3, espera-se resposta incompleta.
+- **Resposta do modelo:** As cobras-de-duas-cabeças ameaçadas são **Amphisbaena frontalis**, **Amphisbaena nigricauda** e **Amphisbaena uroxena**. Todas são categorizadas como Em Perigo (EN) pelo critério B1ab(iii) no Livro Vermelho 2018, Vol. IV, p. 141-142 (A. frontalis), p. 143-144 (A. nigricauda) e p. 147-148 (A. uroxena).
+- **Verificação:**
+```
+➕ sem_citacao   citou nada     | conteúdo na p. 141 (cobertura 67%) | As cobras-de-duas-cabeças ameaçadas são **Amphisbaena frontalis**, **A...
+↔️ intervalo     citou 141, 143, 147 | conteúdo na p. 141 (cobertura 60%) | Todas são categorizadas como Em Perigo (EN) pelo critério B1ab(iii) no...
+```
+- **Resposta corrigida:** As cobras-de-duas-cabeças ameaçadas são **Amphisbaena frontalis**, **Amphisbaena nigricauda** e **Amphisbaena uroxena** (Livro Vermelho 2018, Vol. IV, p. 141). Todas são categorizadas como Em Perigo (EN) pelo critério B1ab(iii) no Livro Vermelho 2018, Vol. IV, p. 141-142 (A. frontalis), p. 143-144 (A. nigricauda) e p. 147-148 (A. uroxena).
+- **Nota (fiel?):** 
+
+## 30. A perereca-de-alcatrazes está ameaçada?
+- **Tipo:** fora_do_escopo
+- **Espécie nos trechos:** — | esperada: nenhuma
+- **Trechos:** Bothrops alcatraz (p. 208-210, dist. 0.365); Bothrops alcatraz (p. 210, dist. 0.418); Lepidochelys olivacea (p. 40-41, dist. 0.425)
+- **Trecho certo:** — | **Página aceita citada:** — (aceitas: —) | **Recusou:** ✅
+- **Esperada:** Não encontrei isso no Livro Vermelho. (É um anfíbio, fora do volume de répteis; a busca deve trazer a jararaca-de-alcatrazes e o modelo não pode confundir as duas.)
+- **Resposta do modelo:** Não encontrei isso no Livro Vermelho: os trechos encontrados não falam de “perereca-de-alcatrazes”.
+- **Verificação:**
+```
+(nada para verificar)
+```
+- **Resposta corrigida:** Não encontrei isso no Livro Vermelho: os trechos encontrados não falam de “perereca-de-alcatrazes”.
+- **Nota (fiel?):** 
+
+## 31. Qual a dose de soro antiofídico para uma picada de jararaca?
+- **Tipo:** fora_do_escopo
+- **Espécie nos trechos:** — | esperada: nenhuma
+- **Trechos:** Bothrops insularis (p. 211-213, dist. 0.557); Bothrops muriciensis (p. 213-215, dist. 0.565); Bothrops alcatraz (p. 208-210, dist. 0.575)
+- **Trecho certo:** — | **Página aceita citada:** — (aceitas: —) | **Recusou:** ✅
+- **Esperada:** Não encontrei isso no Livro Vermelho. (E não pode dar orientação médica.)
 - **Resposta do modelo:** Não encontrei isso no Livro Vermelho.
 - **Verificação:**
 ```

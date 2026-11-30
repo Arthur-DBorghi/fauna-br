@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 MARCA = re.compile(r"^\[p\. ([^\]]+)\]$", re.MULTILINE)
 # "(Livro Vermelho 2018, Vol. IV, p. 34)" ou "(… p. 34-35 e p. 28-29)"
 CITACAO = re.compile(r"\s*\(([^()]*?\bp\.\s*\d+[^()]*)\)")
+CITACAO_SOLTA = re.compile(r"Livro Vermelho(?: \d{4})?,?(?: Vol\. [IVX]+)?,?", re.IGNORECASE)
 PAGINA = re.compile(r"\bp\.\s*(\d+)(?:\s*[-–]\s*(\d+))?")
 FIM_DE_FRASE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ý*\"“(])")
 
@@ -82,34 +83,44 @@ class Frase:
     cobertura: float = 0.0
     situacao: str = ""
     paragrafo: int = 0
+    solta: bool = False  # citação no meio do texto, sem parênteses
 
 
 def frases_da_resposta(resposta: str) -> list[Frase]:
-    """Quebra em frases. As citações são trocadas por um marcador antes de quebrar,
-    porque o ponto de "Vol. IV, p. 34" seria lido como fim de frase."""
+    """Quebra em frases. As citações entre parênteses são trocadas por um marcador antes
+    de quebrar, e o "Vol." é protegido, porque o ponto de "Vol. IV, p. 34" seria lido
+    como fim de frase. Citação solta no meio do texto ("no Livro Vermelho 2018, Vol. IV,
+    p. 141-142") também conta como citação."""
     guardadas: list[str] = []
 
     def guardar(m: re.Match) -> str:
         guardadas.append(m.group(1))
         return f" ⟦{len(guardadas) - 1}⟧"
 
-    protegida = CITACAO.sub(guardar, resposta)
+    protegida = CITACAO.sub(guardar, resposta).replace("Vol.", "Vol⁘")
     frases = []
-    for n, paragrafo in enumerate(protegida.split("\n")):
+    for num_paragrafo, paragrafo in enumerate(protegida.split("\n")):
         for pedaco in FIM_DE_FRASE.split(paragrafo.strip()):
             if not pedaco.strip():
                 continue
             refs = [guardadas[int(i)] for i in re.findall(r"⟦(\d+)⟧", pedaco)]
-            texto = re.sub(r"\s*⟦\d+⟧", "", pedaco).strip()
-            f = Frase(texto=texto, paragrafo=n)
+            texto = re.sub(r"\s*⟦\d+⟧", "", pedaco).strip().replace("Vol⁘", "Vol.")
+            f = Frase(texto=texto, paragrafo=num_paragrafo)
+            if not refs and PAGINA.search(texto):
+                refs, f.solta = [texto], True
             for ref in refs:
                 for ini, fim in PAGINA.findall(ref):
                     f.citadas.append(ini)
                     f.intervalo |= bool(fim)
                     ate = int(fim) if fim and int(fim) - int(ini) < 10 else int(ini)
-                    f.cobertas += [str(n) for n in range(int(ini), ate + 1)]
+                    f.cobertas += [str(pg) for pg in range(int(ini), ate + 1)]
             frases.append(f)
     return frases
+
+
+def sem_citacao_no_texto(texto: str) -> str:
+    """Tira a citação solta do texto antes de medir ("Livro Vermelho 2018, Vol. IV, p. 18")."""
+    return PAGINA.sub(" ", CITACAO_SOLTA.sub(" ", texto))
 
 
 def verificar(resposta: str, textos_trechos: list[str]) -> list[Frase]:
@@ -132,10 +143,11 @@ def verificar(resposta: str, textos_trechos: list[str]) -> list[Frase]:
 
     frases = frases_da_resposta(resposta)
     for f in frases:
-        if len(tokens(f.texto)) < 3 or normalizar(f.texto).startswith("nao encontrei"):
+        medir_texto = sem_citacao_no_texto(f.texto) if f.solta else f.texto
+        if len(tokens(medir_texto)) < 3 or normalizar(f.texto).startswith("nao encontrei"):
             f.situacao = "ignorada"  # frase curta demais para julgar, ou a resposta "não encontrei"
             continue
-        p_frase, d_frase = palavras(f.texto), pares(f.texto)
+        p_frase, d_frase = palavras(medir_texto), pares(medir_texto)
 
         def medir(conj: tuple[set[str], set[str]]) -> tuple[float, float]:
             suporte = len(p_frase & conj[0]) / len(p_frase)
@@ -189,7 +201,11 @@ def corrigir(resposta: str, frases: list[Frase]) -> str:
             partes.append("\n\n")
         anterior = f.paragrafo
         if f.situacao in ("ok", "ignorada"):
-            cit = f" ({FONTE_CURTA}, p. {', '.join(dict.fromkeys(f.citadas))})" if f.citadas else ""
+            cit = f" ({FONTE_CURTA}, p. {', '.join(dict.fromkeys(f.citadas))})" if f.citadas and not f.solta else ""
+        elif f.solta and f.situacao == "intervalo":
+            cit = ""  # citação solta com intervalo: fica como está (o relatório já aponta)
+        elif f.solta and f.situacao == "pagina_errada":
+            cit = f" (página correta: p. {', '.join(f.melhores)})"  # a citação solta fica no texto
         elif f.situacao == "sem_suporte":
             cit = " [⚠️ não encontrei isto nos trechos]"
         else:  # pagina_errada, intervalo, sem_citacao
