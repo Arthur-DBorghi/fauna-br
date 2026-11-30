@@ -1,17 +1,24 @@
 """Passo 2 do RAG: cortar o texto em pedaços (chunks).
 
-Ideia: cada ficha de espécie do Livro Vermelho vira um pedaço (ou alguns, se for longa).
-Assim a busca devolve "a ficha da jararaca-ilhoa" inteira, e não meia página misturando
+Cada ficha de espécie do Livro Vermelho vira um pedaço (ou alguns, se for longa).
+Assim a busca devolve "a ficha da jararaca-ilhoa", e não meia página misturando
 o fim de uma espécie com o começo de outra.
 
-Como achamos onde começa uma ficha: toda ficha tem a linha "Categoria de risco de extinção...".
-O nome científico vem logo acima dela. Se o marcador quase não aparecer (o PDF pode ser
-diferente do esperado), o script cai no modo simples: pedaços de tamanho fixo.
+Formato de uma ficha no volume de répteis (2018):
+    Bothrops insularis (Amaral, 1922)          <- nome científico (às vezes o ano quebra a linha)
+    Márcio Roberto Costa Martins, ...          <- autores (várias linhas)
+    Ordem: Squamata
+    Família: Viperidae
+    Nome comum: jararaca-ilhôa                 <- ou "Nomes comuns:", podendo ocupar várias linhas
+    Categoria de risco de extinção e critérios <- MARCADOR (aparece 1 vez por ficha)
+    Criticamente em Perigo (CR) B1ab(v)+2ab(v)
+    Justificativa ... Ameaças ... Pesquisas
+
+Depois da última ficha vem "Referências Bibliográficas", que fica de fora.
 
 Uso:
     uv run python -m fauna.cortar
-    uv run python -m fauna.cortar --modo tamanho        (força o modo simples)
-    uv run python -m fauna.cortar --marcador "Justificativa"
+    uv run python -m fauna.cortar --modo tamanho        (força o modo simples, por tamanho)
 """
 
 import argparse
@@ -20,46 +27,37 @@ import re
 
 from fauna.config import FONTE, PAGINAS_JSON, PEDACOS_JSON
 
-MARCADOR_PADRAO = r"Categoria de risco de extin"
-# Nome científico: gênero com maiúscula + epíteto(s) em minúscula. Ex.: "Mesoclemmys hogei"
+MARCADOR = re.compile(r"Categoria de risco de extin", re.IGNORECASE)
+FIM_DAS_FICHAS = re.compile(r"^Referências Bibliográficas", re.IGNORECASE)
+# Gênero com maiúscula + epíteto(s) em minúscula: "Bothrops insularis", "Dipsas albifrons cavalheiroi"
 NOME_CIENTIFICO = re.compile(r"^([A-Z][a-z]+ [a-z]{3,}(?: [a-z]{3,})?)\b")
-# Com autor e ano logo depois, é quase certeza: "Bothrops insularis (Amaral, 1921)"
-COM_AUTOR = re.compile(r"^[A-Z][a-z]+ [a-z]{3,}(?: [a-z]{3,})?\s+\(?[A-ZÀ-Ý].*\d{4}\)?\s*$")
 
+# Ruído de diagramação que se repete nas páginas
+CABECALHO = "Livro Vermelho da Fauna Brasileira Ameaçada de Extinção ICMBio"
+RUIDO = re.compile(r"^(Foto:.*|ENDÊMICA|do brasil)$")
+# Número de nota de rodapé grudado na palavra: "anterior252,271" -> "anterior".
+# Só depois de 3+ letras minúsculas, para não estragar "km2" nem "B1ab(v)".
+NOTA = re.compile(r"(?<=[a-zà-ú]{3})\d{1,3}(?:,\d{1,3})*(?=[\s.,;:)]|$)")
 
-def achar_especie(linhas: list[tuple[int, str]], marca: int) -> tuple[int, str]:
-    """Sobe até 8 linhas a partir do marcador procurando o nome científico.
-    Prefere a linha com autor e ano; ignora linhas com ":" (ex.: "Nome comum: ...")."""
-    candidatos = []
-    for j in range(marca - 1, max(marca - 9, -1), -1):
-        linha = linhas[j][1]
-        if ":" in linha:
-            continue
-        achou = NOME_CIENTIFICO.match(linha)
-        if achou:
-            candidatos.append((j, achou.group(1), bool(COM_AUTOR.match(linha))))
-    for j, nome, com_autor in candidatos:
-        if com_autor:
-            return j, nome
-    if candidatos:
-        return candidatos[0][0], candidatos[0][1]
-    return marca, ""
-TAMANHO_MAX = 3500  # caracteres por pedaço (~900 tokens); fichas maiores são divididas
+TAMANHO_MAX = 4000  # caracteres por pedaço (~1000 tokens); fichas maiores são divididas
 SOBREPOSICAO = 300  # no modo tamanho, repete o fim do pedaço anterior para não perder contexto
 
 
-def linhas_com_pagina(paginas: list[dict]) -> list[tuple[int, str]]:
+def linhas_com_pagina(paginas: list[dict]) -> list[tuple[str, str]]:
+    """Cada linha limpa junto com o rótulo da página de onde veio (é o que a citação usa)."""
     linhas = []
     for pg in paginas:
+        rotulo = pg.get("rotulo") or str(pg["pagina"])
         for linha in pg["texto"].splitlines():
             linha = linha.strip()
-            if linha:
-                linhas.append((pg["pagina"], linha))
+            if not linha or linha == CABECALHO or linha == rotulo or RUIDO.match(linha):
+                continue
+            linhas.append((rotulo, NOTA.sub("", linha)))
     return linhas
 
 
 def dividir(texto: str, tamanho: int, sobreposicao: int) -> list[str]:
-    """Corta texto longo em partes, tentando quebrar em fim de parágrafo/frase."""
+    """Corta texto longo em partes, tentando quebrar em fim de linha/frase."""
     partes, inicio = [], 0
     while inicio < len(texto):
         fim = min(inicio + tamanho, len(texto))
@@ -74,28 +72,41 @@ def dividir(texto: str, tamanho: int, sobreposicao: int) -> list[str]:
     return [p for p in partes if p]
 
 
-def pedaco(texto: str, pag_ini: int, pag_fim: int, especie: str, tipo: str) -> dict:
-    return {
-        "texto": texto,
-        "especie": especie,
-        "pagina_inicio": pag_ini,
-        "pagina_fim": pag_fim,
-        "tipo": tipo,  # "ficha" ou "texto"
-        "fonte": FONTE,
-    }
+def campos_da_ficha(bloco: list[tuple[str, str]]) -> dict:
+    """Lê ordem, família, nomes comuns e categoria do topo da ficha (viram metadados)."""
+    linhas = [l for _, l in bloco[:40]]
+    campos = {"ordem": "", "familia": "", "nome_comum": "", "categoria": ""}
+    for i, l in enumerate(linhas):
+        if l.startswith("Ordem:"):
+            campos["ordem"] = l.split(":", 1)[1].strip()
+        elif l.startswith("Família:"):
+            campos["familia"] = l.split(":", 1)[1].strip()
+        elif re.match(r"Nomes? comu(m|ns)\b", l):  # "Nome comum: x" ou "Nome comum desconhecido"
+            partes = [re.sub(r"^Nomes? comu(m|ns):?\s*", "", l)]
+            for seguinte in linhas[i + 1 :]:  # continua até o marcador
+                if MARCADOR.search(seguinte):
+                    break
+                partes.append(seguinte)
+            campos["nome_comum"] = " ".join(partes).rstrip(",")
+        elif MARCADOR.search(l) and i + 1 < len(linhas):
+            campos["categoria"] = linhas[i + 1]
+            break
+    return campos
 
 
-def bloco_em_pedacos(bloco: list[tuple[int, str]], especie: str, tipo: str) -> list[dict]:
+def bloco_em_pedacos(bloco: list[tuple[str, str]], especie: str, tipo: str) -> list[dict]:
     """Transforma um bloco de linhas em 1+ pedaços, guardando a página de cada parte."""
     if not bloco:
         return []
+    campos = campos_da_ficha(bloco) if tipo == "ficha" else {}
+
     # Guarda em que posição do texto cada página começa, para saber a página de cada parte
     texto, inicios = "", []
     for pagina, linha in bloco:
         inicios.append((len(texto), pagina))
         texto += linha + "\n"
 
-    def pagina_em(pos: int) -> int:
+    def pagina_em(pos: int) -> str:
         atual = inicios[0][1]
         for ini, pg in inicios:
             if ini > pos:
@@ -103,49 +114,75 @@ def bloco_em_pedacos(bloco: list[tuple[int, str]], especie: str, tipo: str) -> l
             atual = pg
         return atual
 
-    if len(texto) <= TAMANHO_MAX:
-        return [pedaco(texto.strip(), bloco[0][0], bloco[-1][0], especie, tipo)]
-
+    partes = [texto] if len(texto) <= TAMANHO_MAX else dividir(texto, TAMANHO_MAX, SOBREPOSICAO if tipo == "texto" else 0)
     resultado, pos = [], 0
-    for i, parte in enumerate(dividir(texto, TAMANHO_MAX, SOBREPOSICAO if tipo == "texto" else 0)):
-        pos = texto.find(parte[:50], max(pos - SOBREPOSICAO, 0))
-        ini, fim = pagina_em(max(pos, 0)), pagina_em(max(pos, 0) + len(parte) - 1)
-        # Na ficha dividida, repete o nome da espécie no começo de cada parte (ajuda a busca)
+    for i, parte in enumerate(partes):
+        pos = max(texto.find(parte[:50], max(pos - SOBREPOSICAO, 0)), 0)
+        ini, fim = pagina_em(pos), pagina_em(pos + len(parte) - 1)
         if tipo == "ficha" and i > 0:
-            parte = f"{especie} (continuação)\n{parte}"
-        resultado.append(pedaco(parte, ini, fim, especie, tipo))
+            # Repete a identificação no começo de cada parte: sem isso, a parte 2 da ficha
+            # não tem o nome da espécie e a busca não a encontra por "tartaruga-cabeçuda".
+            parte = f"{especie} ({campos['nome_comum']}) - {campos['categoria']} - continuação da ficha\n{parte}"
+        resultado.append(
+            {
+                "texto": parte.strip(),
+                "especie": especie,
+                **campos,
+                "pagina_inicio": ini,
+                "pagina_fim": fim,
+                "tipo": tipo,  # "ficha" ou "texto"
+                "fonte": FONTE,
+            }
+        )
     return resultado
 
 
-def cortar_por_ficha(linhas: list[tuple[int, str]], marcador: str) -> list[dict] | None:
-    regex = re.compile(marcador, re.IGNORECASE)
-    marcas = [i for i, (_, l) in enumerate(linhas) if regex.search(l)]
+def cortar_por_ficha(linhas: list[tuple[str, str]]) -> list[dict] | None:
+    fim_fichas = next((i for i, (_, l) in enumerate(linhas) if FIM_DAS_FICHAS.match(l)), len(linhas))
+    linhas = linhas[:fim_fichas]  # bibliografia fica de fora
+    marcas = [i for i, (_, l) in enumerate(linhas) if MARCADOR.search(l)]
     if len(marcas) < 5:
         return None
 
-    # Para cada marcador, o começo da ficha é a linha do nome científico logo acima
-    inicios = [achar_especie(linhas, m) for m in marcas]
+    # Começo de cada ficha. Acima do marcador vêm "Ordem:", os autores e, antes deles, o nome
+    # científico. Partimos da linha "Ordem:" e subimos até a primeira linha com cara de nome
+    # científico (os autores, "Nome Sobrenome, ...", não casam com o padrão).
+    fichas = []  # (linha do nome, linha "Ordem:", espécie)
+    for m in marcas:
+        ordem = next((j for j in range(m - 1, max(m - 10, -1), -1) if linhas[j][1].startswith("Ordem:")), m)
+        inicio, especie = ordem, ""
+        for j in range(ordem - 1, max(ordem - 20, -1), -1):
+            achou = NOME_CIENTIFICO.match(linhas[j][1])
+            if achou and ":" not in linhas[j][1]:
+                inicio, especie = j, achou.group(1)
+                break
+        fichas.append((inicio, ordem, especie))
 
-    pedacos = bloco_em_pedacos(linhas[: inicios[0][0]], "", "texto")  # introdução do volume
-    for k, (inicio, especie) in enumerate(inicios):
-        fim = inicios[k + 1][0] if k + 1 < len(inicios) else len(linhas)
-        pedacos += bloco_em_pedacos(linhas[inicio:fim], especie, "ficha")
+    pedacos = bloco_em_pedacos(linhas[: fichas[0][0]], "", "texto")  # introdução do volume
+    for k, (inicio, ordem, especie) in enumerate(fichas):
+        fim = fichas[k + 1][0] if k + 1 < len(fichas) else len(linhas)
+        # Os autores (entre o nome e "Ordem:") saem do texto: não ajudam a responder e
+        # "poluem" o embedding. Vão para um metadado, para dar o crédito na citação.
+        autores = " ".join(l for _, l in linhas[inicio + 1 : ordem])
+        bloco = [linhas[inicio]] + linhas[ordem:fim]
+        for pd in bloco_em_pedacos(bloco, especie, "ficha"):
+            pd["autores"] = autores
+            pedacos.append(pd)
     return pedacos
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Corta paginas.json em pedaços -> pedacos.json")
     p.add_argument("--modo", choices=["ficha", "tamanho"], default="ficha")
-    p.add_argument("--marcador", default=MARCADOR_PADRAO, help="regex da linha que marca cada ficha")
     args = p.parse_args()
 
     paginas = json.loads(PAGINAS_JSON.read_text(encoding="utf-8"))
     linhas = linhas_com_pagina(paginas)
 
-    pedacos = cortar_por_ficha(linhas, args.marcador) if args.modo == "ficha" else None
+    pedacos = cortar_por_ficha(linhas) if args.modo == "ficha" else None
     if pedacos is None:
         if args.modo == "ficha":
-            print(f"Marcador '{args.marcador}' apareceu menos de 5 vezes; usando pedaços por tamanho.")
+            print("O marcador de ficha apareceu menos de 5 vezes; usando pedaços por tamanho.")
         pedacos = bloco_em_pedacos(linhas, "", "texto")
 
     for i, pd in enumerate(pedacos):
@@ -160,7 +197,7 @@ def main() -> None:
     print(f"tamanho: mín {tamanhos[0]}, mediana {tamanhos[len(tamanhos) // 2]}, máx {tamanhos[-1]} caracteres")
     if sem_nome:
         print(f"atenção: {sem_nome} pedaços de ficha sem nome científico identificado")
-    print("primeiras espécies:", ", ".join(especies[:8]))
+    print("primeiras espécies:", ", ".join(especies[:6]))
 
 
 if __name__ == "__main__":

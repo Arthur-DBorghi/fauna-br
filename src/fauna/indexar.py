@@ -40,7 +40,10 @@ def main() -> None:
             ids=[pd["id"] for pd in lote],
             documents=[pd["texto"] for pd in lote],
             embeddings=embed([pd["texto"] for pd in lote]),
-            metadatas=[{k: pd[k] for k in ("especie", "pagina_inicio", "pagina_fim", "tipo", "fonte")} for pd in lote],
+            metadatas=[
+                {k: pd.get(k, "") for k in ("especie", "nome_comum", "categoria", "ordem", "familia", "autores", "pagina_inicio", "pagina_fim", "tipo", "fonte")}
+                for pd in lote
+            ],
         )
         print(f"\r{min(i + LOTE, len(pedacos))}/{len(pedacos)} pedaços", end="", flush=True)
 
