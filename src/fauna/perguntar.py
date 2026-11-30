@@ -2,7 +2,7 @@
 
 Uso:
     uv run python -m fauna.perguntar "A jararaca-ilhoa está ameaçada? Por quê?"
-    uv run python -m fauna.perguntar --trechos "..."     (mostra o que a busca achou)
+    uv run python -m fauna.perguntar --trechos "..."     (mostra a busca, a verificação e a resposta original)
     uv run python -m fauna.perguntar                     (modo conversa; Enter vazio sai)
 """
 
@@ -12,6 +12,7 @@ import chromadb
 import ollama
 
 from fauna.config import CHROMA, COLECAO, FONTE_CURTA, MODELO_EMBEDDING, MODELO_LLM
+from fauna.verificar import corrigir, relatorio, verificar
 
 K = 3  # quantos pedaços entram no prompt
 
@@ -49,6 +50,20 @@ def montar_prompt(pergunta: str, achados: list[dict]) -> str:
     return "TRECHOS:\n\n" + "\n\n---\n\n".join(blocos) + f"\n\nPERGUNTA: {pergunta}"
 
 
+def gerar(pergunta: str, achados: list[dict]) -> str:
+    """Resposta inteira de uma vez (sem streaming): é o que o verificador precisa."""
+    r = ollama.chat(
+        model=MODELO_LLM,
+        messages=[
+            {"role": "system", "content": INSTRUCOES},
+            {"role": "user", "content": montar_prompt(pergunta, achados)},
+        ],
+        think=False,
+        options={"temperature": 0.2, "num_ctx": 8192},
+    )
+    return r["message"]["content"].strip()
+
+
 def responder(colecao, pergunta: str, mostrar_trechos: bool) -> None:
     achados = buscar(colecao, pergunta)
 
@@ -59,19 +74,15 @@ def responder(colecao, pergunta: str, mostrar_trechos: bool) -> None:
             print("  " + a["texto"][:200].replace("\n", " ") + "...")
         print()
 
-    resposta = ollama.chat(
-        model=MODELO_LLM,
-        messages=[
-            {"role": "system", "content": INSTRUCOES},
-            {"role": "user", "content": montar_prompt(pergunta, achados)},
-        ],
-        think=False,  # Qwen3 "pensa" antes de responder; aqui desligamos para ficar rápido
-        options={"temperature": 0.2, "num_ctx": 8192},  # 8192 tokens cabem os 3 trechos + resposta
-        stream=True,
-    )
-    for parte in resposta:
-        print(parte["message"]["content"], end="", flush=True)
-
+    resposta = gerar(pergunta, achados)
+    frases = verificar(resposta, [a["texto"] for a in achados])
+    corrigida = corrigir(resposta, frases)
+    print(corrigida)
+    if mostrar_trechos:
+        print("\n== Verificação das citações ==")
+        print(relatorio(frases) or "(nada para verificar)")
+        if any(f.situacao not in ("ok", "ignorada") for f in frases):
+            print("\n== Resposta original do modelo ==\n" + resposta)
     fontes = "; ".join(f"{a['meta']['especie'] or 'texto geral'} (p. {paginas(a['meta'])})" for a in achados)
     print(f"\n\nTrechos usados: {fontes}\n")
 

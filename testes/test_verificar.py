@@ -1,0 +1,98 @@
+"""Testes do verificador de citação.
+
+Cada teste reproduz, com texto pequeno, um caso real encontrado nas avaliações.
+Rodar:  uv run pytest
+"""
+
+from fauna.verificar import corrigir, verificar
+
+FONTE = "(Livro Vermelho 2018, Vol. IV, p. {})"
+
+# Ficha falsa, no mesmo formato dos pedaços: marcas [p. N] e cabeçalho de continuação
+FICHA_PARTE_1 = """[p. 208]
+Bothrops alcatraz Marques, Martins & Sazima, 2002
+Ordem: Squamata
+Família: Viperidae
+Nome comum: jararaca-de-alcatrazes
+Categoria de risco de extinção e critérios
+Criticamente em Perigo (CR) B1ab(iii)+2ab(iii)
+Justificativa
+Bothrops alcatraz é endêmica da Ilha dos Alcatrazes, próxima à costa do município de São Sebastião,
+litoral norte do estado de São Paulo. A extensão de ocorrência é de 1,72 km2 e a espécie ocorre
+apenas na área florestada da ilha.
+[p. 209]
+História natural
+Alimenta-se de centopeias e de pequenos lagartos. A reprodução ocorre na estação chuvosa."""
+
+FICHA_PARTE_2 = """[p. 208]
+Bothrops alcatraz (jararaca-de-alcatrazes) - Criticamente em Perigo (CR) B1ab(iii)+2ab(iii) - continuação da ficha
+[p. 210]
+Ameaças
+Incêndios provocados por exercícios militares de tiro já destruíram parte da vegetação da ilha.
+Ações de conservação
+A espécie está inserida no Plano de Ação Nacional da Herpetofauna Ameaçada do Sudeste."""
+
+OUTRA_ESPECIE = """[p. 31]
+Eretmochelys imbricata (tartaruga-de-pente) - Criticamente em Perigo (CR) A2abcde - continuação da ficha
+[p. 34]
+A captura incidental em redes de emalhe é a principal causa de mortalidade conhecida."""
+
+TRECHOS = [FICHA_PARTE_1, FICHA_PARTE_2, OUTRA_ESPECIE]
+
+
+def situacoes(resposta, trechos=TRECHOS):
+    return [(f.situacao, f.melhores) for f in verificar(resposta, trechos) if f.situacao != "ignorada"]
+
+
+def test_citacao_certa():
+    r = "A jararaca-de-alcatrazes vive na Ilha dos Alcatrazes, perto de São Sebastião " + FONTE.format(208) + "."
+    assert situacoes(r) == [("ok", ["208"])]
+
+
+def test_pagina_errada_e_corrigida():
+    r = "Ela se alimenta de centopeias e pequenos lagartos " + FONTE.format(210) + "."
+    frases = verificar(r, TRECHOS)
+    assert frases[0].situacao == "pagina_errada"
+    assert "p. 209)" in corrigir(r, frases)
+
+
+def test_intervalo():
+    r = "Incêndios de exercícios militares de tiro destruíram parte da vegetação da ilha " + FONTE.format("208-210") + "."
+    assert situacoes(r) == [("intervalo", ["210"])]
+
+
+def test_sem_citacao_recebe_pagina():
+    r = "A espécie está no Plano de Ação Nacional da Herpetofauna Ameaçada do Sudeste."
+    frases = verificar(r, TRECHOS)
+    assert frases[0].situacao == "sem_citacao"
+    assert "p. 210)" in corrigir(r, frases)
+
+
+def test_frase_inventada_fica_sem_suporte():
+    r = "A jararaca-de-alcatrazes come frutas tropicais e vive em cavernas profundas no Paraná " + FONTE.format(208) + "."
+    assert situacoes(r)[0][0] == "sem_suporte"
+
+
+def test_categoria_vem_do_cabecalho_com_a_pagina_da_ficha():
+    # A parte 2 começa na p. 210, mas a categoria está na p. 208 (cabeçalho marcado com [p. 208])
+    r = "A jararaca-de-alcatrazes está Criticamente em Perigo (CR) " + FONTE.format(208) + "."
+    assert situacoes(r, [FICHA_PARTE_2]) == [("ok", ["208"])]
+
+
+def test_frase_que_junta_duas_fontes_cita_as_duas():
+    r = (
+        "A jararaca-de-alcatrazes vive só na Ilha dos Alcatrazes e a tartaruga-de-pente morre "
+        "principalmente por captura incidental em redes de emalhe."
+    )
+    frases = verificar(r, TRECHOS)
+    assert frases[0].situacao == "sem_citacao"
+    assert frases[0].melhores == ["34", "208"]
+
+
+def test_nao_encontrei_e_ignorada():
+    assert situacoes("Não encontrei isso no Livro Vermelho.") == []
+
+
+def test_ponto_de_vol_iv_nao_quebra_a_frase():
+    r = "A extensão de ocorrência é de 1,72 km2 " + FONTE.format(208) + ". Ela se alimenta de centopeias e pequenos lagartos " + FONTE.format(209) + "."
+    assert [s for s, _ in situacoes(r)] == ["ok", "ok"]

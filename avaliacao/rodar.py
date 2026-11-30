@@ -1,10 +1,11 @@
 """Roda as perguntas de teste e gera avaliacao/resultados.md para conferir.
 
-Mede três coisas por pergunta:
+Mede por pergunta:
 - BUSCA: a espécie esperada veio entre os trechos?
-- CITAÇÃO: a resposta citou pelo menos uma das páginas aceitas (onde o fato está no livro)?
-- INVENTADA: a resposta citou alguma página que não aparece nos trechos entregues ao modelo?
-  (ou citou intervalo "p. 91-93", que o prompt proíbe)
+- PÁGINA ACEITA: a resposta citou pelo menos uma página onde o fato está no livro (gabarito)?
+- VERIFICADOR (frase por frase, ver src/fauna/verificar.py):
+    ok | pagina_errada | intervalo | sem_citacao | sem_suporte
+  A "precisão de citação" é ok ÷ (frases com citação de página única).
 A fidelidade do conteúdo você julga lendo, no campo "Nota" do relatório.
 
 Uso:
@@ -12,56 +13,17 @@ Uso:
 """
 
 import json
-import re
 import time
 from pathlib import Path
 
 import chromadb
-import ollama
 
 from fauna.config import CHROMA, COLECAO, MODELO_EMBEDDING, MODELO_LLM
-from fauna.perguntar import INSTRUCOES, buscar, montar_prompt, paginas
+from fauna.perguntar import buscar, gerar, paginas
+from fauna.verificar import corrigir, relatorio, verificar
 
 PASTA = Path(__file__).parent
-CITACAO = re.compile(r"p\.\s*(\d+)(\s*[-–]\s*\d+)?")
-MARCA = re.compile(r"\[p\. ([^\]]+)\]")
-
-
-def gerar(pergunta: str, achados: list[dict]) -> str:
-    r = ollama.chat(
-        model=MODELO_LLM,
-        messages=[
-            {"role": "system", "content": INSTRUCOES},
-            {"role": "user", "content": montar_prompt(pergunta, achados)},
-        ],
-        think=False,
-        options={"temperature": 0.2, "num_ctx": 8192},
-    )
-    return r["message"]["content"].strip()
-
-
-def checar_citacoes(resposta: str, achados: list[dict], aceitas: list[str]) -> tuple[str, str]:
-    citadas = CITACAO.findall(resposta)
-    paginas_citadas = {pg for pg, _ in citadas}
-    intervalos = [f"{pg}{resto.strip()}" for pg, resto in citadas if resto]
-    no_contexto = {pg for a in achados for pg in MARCA.findall(a["texto"])}
-    for a in achados:  # pedaços indexados antes das marcas: usa o intervalo dos metadados
-        no_contexto |= {a["meta"]["pagina_inicio"], a["meta"]["pagina_fim"]}
-
-    if not aceitas:
-        citacao = "— (não há página certa)" if not paginas_citadas else f"citou {sorted(paginas_citadas)} sem precisar"
-    elif paginas_citadas & set(aceitas):
-        citacao = "✅ página certa"
-    else:
-        citacao = f"❌ citou {sorted(paginas_citadas) or 'nada'}"
-
-    problemas = sorted(paginas_citadas - no_contexto)
-    inventada = []
-    if problemas:
-        inventada.append(f"fora dos trechos: {problemas}")
-    if intervalos:
-        inventada.append(f"intervalo: {intervalos}")
-    return citacao, "; ".join(inventada) or "ok"
+SITUACOES = ["ok", "pagina_errada", "intervalo", "sem_citacao", "sem_suporte"]
 
 
 def main() -> None:
@@ -69,12 +31,17 @@ def main() -> None:
     colecao = chromadb.PersistentClient(path=str(CHROMA)).get_collection(COLECAO)
 
     linhas = [f"# Resultados ({MODELO_LLM} + {MODELO_EMBEDDING}, top-3)\n"]
-    n_busca = ok_busca = n_cit = ok_cit = n_inv = 0
+    n_busca = ok_busca = n_aceita = ok_aceita = 0
+    total = {s: 0 for s in SITUACOES}
     for q in perguntas:
         inicio = time.time()
         achados = buscar(colecao, q["pergunta"])
         resposta = gerar(q["pergunta"], achados)
         segundos = time.time() - inicio
+        frases = verificar(resposta, [a["texto"] for a in achados])
+        contagem = {s: sum(f.situacao == s for f in frases) for s in SITUACOES}
+        for s in SITUACOES:
+            total[s] += contagem[s]
 
         trazidas = [a["meta"]["especie"] or "texto geral" for a in achados]
         esperadas = [e.strip() for e in q["especie_esperada"].split(";")]
@@ -86,27 +53,35 @@ def main() -> None:
         else:
             busca = "—"
 
-        citacao, inventada = checar_citacoes(resposta, achados, q["paginas_aceitas"])
+        citadas = {pg for f in frases for pg in f.citadas}
         if q["paginas_aceitas"]:
-            n_cit += 1
-            ok_cit += citacao.startswith("✅")
-        n_inv += inventada != "ok"
+            n_aceita += 1
+            certa = bool(citadas & set(q["paginas_aceitas"]))
+            ok_aceita += certa
+            aceita = "✅" if certa else "❌"
+        else:
+            aceita = "—"
 
-        print(f"[{q['id']:>2}] busca {busca}  citação {citacao:22} inventada: {inventada:22} {segundos:4.1f}s")
+        problemas = ", ".join(f"{s} {n}" for s, n in contagem.items() if n and s != "ok") or "nenhum"
+        print(f"[{q['id']:>2}] busca {busca}  página aceita {aceita}  frases ok {contagem['ok']}  problemas: {problemas:32} {segundos:4.1f}s")
         linhas += [
             f"## {q['id']}. {q['pergunta']}",
             f"- **Busca:** {busca} | esperada: {q['especie_esperada']}",
             "- **Trechos:** " + "; ".join(f"{t} (p. {paginas(a['meta'])}, dist. {a['distancia']:.3f})" for t, a in zip(trazidas, achados)),
-            f"- **Citação:** {citacao} (aceitas: {', '.join(q['paginas_aceitas']) or '—'}) | inventada: {inventada}",
+            f"- **Página aceita:** {aceita} (aceitas: {', '.join(q['paginas_aceitas']) or '—'})",
             f"- **Esperada:** {q['resposta_esperada']}",
-            f"- **Resposta:** {resposta}",
+            f"- **Resposta do modelo:** {resposta}",
+            f"- **Verificação:**\n```\n{relatorio(frases) or '(nada para verificar)'}\n```",
+            f"- **Resposta corrigida:** {corrigir(resposta, frases)}",
             "- **Nota (fiel?):** ",
             "",
         ]
 
+    com_citacao = total["ok"] + total["pagina_errada"]
+    precisao = f"{total['ok']}/{com_citacao} ({total['ok'] / com_citacao:.0%})" if com_citacao else "—"
     resumo = (
-        f"Busca: {ok_busca}/{n_busca} | Citação na página certa: {ok_cit}/{n_cit} | "
-        f"Respostas com citação inventada ou em intervalo: {n_inv}/{len(perguntas)}"
+        f"Busca: {ok_busca}/{n_busca} | Página aceita: {ok_aceita}/{n_aceita} | Precisão de citação: {precisao}\n"
+        f"Frases: " + " | ".join(f"{s} {n}" for s, n in total.items())
     )
     linhas.insert(1, resumo + "\n")
     (PASTA / "resultados.md").write_text("\n".join(linhas), encoding="utf-8")

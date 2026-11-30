@@ -142,7 +142,9 @@ def bloco_em_pedacos(bloco: list[tuple[str, str]], especie: str, tipo: str) -> l
         if tipo == "ficha" and i > 0:
             # Repete a identificação no começo de cada parte: sem isso, a parte 2 da ficha
             # não tem o nome da espécie e a busca não a encontra por "tartaruga-cabeçuda".
-            parte = f"{especie} ({campos['nome_comum']}) - {campos['categoria']} - continuação da ficha\n{parte}"
+            # A identificação leva a marca da página onde a ficha começa: é lá que estão
+            # a categoria e os nomes comuns, então o modelo cita a página certa para "CR".
+            parte = f"[p. {bloco[0][0]}]\n{especie} ({campos['nome_comum']}) - {campos['categoria']} - continuação da ficha\n{parte}"
         resultado.append(
             {
                 "texto": parte.strip(),
