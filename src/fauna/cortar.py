@@ -39,6 +39,10 @@ RUIDO = re.compile(r"^(Foto:.*|ENDÊMICA|do brasil)$")
 # Só depois de 3+ letras minúsculas, para não estragar "km2" nem "B1ab(v)".
 NOTA = re.compile(r"(?<=[a-zà-ú]{3})\d{1,3}(?:,\d{1,3})*(?=[\s.,;:)]|$)")
 
+MARCA_SOLTA = re.compile(r"\s*\[p\. [^\]]+\]\s*$")
+MARCA = re.compile(r"\[p\. ([^\]]+)\]")
+MARCA_PAGINA = re.compile(r"^\[p\. [^\]]+\]\n", re.MULTILINE)
+
 TAMANHO_MAX = 4000  # caracteres por pedaço (~1000 tokens); fichas maiores são divididas
 SOBREPOSICAO = 300  # no modo tamanho, repete o fim do pedaço anterior para não perder contexto
 
@@ -56,8 +60,9 @@ def linhas_com_pagina(paginas: list[dict]) -> list[tuple[str, str]]:
     return linhas
 
 
-def dividir(texto: str, tamanho: int, sobreposicao: int) -> list[str]:
-    """Corta texto longo em partes, tentando quebrar em fim de linha/frase."""
+def dividir(texto: str, tamanho: int, sobreposicao: int) -> list[tuple[int, int]]:
+    """Corta texto longo em partes, tentando quebrar em fim de linha/frase.
+    Devolve as posições (início, fim) de cada parte, para sabermos as páginas exatas."""
     partes, inicio = [], 0
     while inicio < len(texto):
         fim = min(inicio + tamanho, len(texto))
@@ -65,11 +70,16 @@ def dividir(texto: str, tamanho: int, sobreposicao: int) -> list[str]:
             quebra = max(texto.rfind("\n", inicio + tamanho // 2, fim), texto.rfind(". ", inicio + tamanho // 2, fim))
             if quebra > inicio:
                 fim = quebra + 1
-        partes.append(texto[inicio:fim].strip())
+        if texto[inicio:fim].strip():
+            partes.append((inicio, fim))
         if fim >= len(texto):
             break
-        inicio = max(fim - sobreposicao, inicio + 1)
-    return [p for p in partes if p]
+        proximo = fim - sobreposicao
+        if sobreposicao:  # começa a sobreposição numa linha inteira (nunca no meio de "[p. N]")
+            quebra = texto.find("\n", proximo, fim)
+            proximo = quebra + 1 if quebra != -1 else fim
+        inicio = max(proximo, inicio + 1)
+    return partes
 
 
 def campos_da_ficha(bloco: list[tuple[str, str]]) -> dict:
@@ -100,9 +110,16 @@ def bloco_em_pedacos(bloco: list[tuple[str, str]], especie: str, tipo: str) -> l
         return []
     campos = campos_da_ficha(bloco) if tipo == "ficha" else {}
 
-    # Guarda em que posição do texto cada página começa, para saber a página de cada parte
-    texto, inicios = "", []
+    # Monta o texto marcando onde cada página começa: "[p. 92]" numa linha própria.
+    # Assim o modelo enxerga em que página está cada frase e cita a página exata,
+    # em vez de escolher uma no intervalo "91-93" do pedaço.
+    # Também guarda a posição de cada página no texto, para saber a página de cada parte.
+    texto, inicios, anterior = "", [], None
     for pagina, linha in bloco:
+        if pagina != anterior:
+            inicios.append((len(texto), pagina))  # a marca já pertence à página nova
+            texto += f"[p. {pagina}]\n"
+            anterior = pagina
         inicios.append((len(texto), pagina))
         texto += linha + "\n"
 
@@ -114,11 +131,14 @@ def bloco_em_pedacos(bloco: list[tuple[str, str]], especie: str, tipo: str) -> l
             atual = pg
         return atual
 
-    partes = [texto] if len(texto) <= TAMANHO_MAX else dividir(texto, TAMANHO_MAX, SOBREPOSICAO if tipo == "texto" else 0)
-    resultado, pos = [], 0
-    for i, parte in enumerate(partes):
-        pos = max(texto.find(parte[:50], max(pos - SOBREPOSICAO, 0)), 0)
-        ini, fim = pagina_em(pos), pagina_em(pos + len(parte) - 1)
+    spans = [(0, len(texto))] if len(texto) <= TAMANHO_MAX else dividir(texto, TAMANHO_MAX, SOBREPOSICAO if tipo == "texto" else 0)
+    resultado = []
+    for i, (ini_pos, fim_pos) in enumerate(spans):
+        parte = MARCA_SOLTA.sub("", texto[ini_pos:fim_pos].strip())  # marca no fim, sem texto depois
+        if not parte.startswith("[p. "):
+            parte = f"[p. {pagina_em(ini_pos)}]\n{parte}"  # parte que começa no meio de uma página
+        marcas = MARCA.findall(parte)
+        ini, fim = marcas[0], marcas[-1]  # as marcas dizem as páginas que o pedaço cobre
         if tipo == "ficha" and i > 0:
             # Repete a identificação no começo de cada parte: sem isso, a parte 2 da ficha
             # não tem o nome da espécie e a busca não a encontra por "tartaruga-cabeçuda".

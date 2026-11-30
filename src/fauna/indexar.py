@@ -15,12 +15,16 @@ import chromadb
 import ollama
 
 from fauna.config import CHROMA, COLECAO, MODELO_EMBEDDING, PEDACOS_JSON
+from fauna.cortar import MARCA_PAGINA
 
 LOTE = 16  # quantos pedaços mandar ao Ollama de uma vez
 
 
 def embed(textos: list[str]) -> list[list[float]]:
-    return ollama.embed(model=MODELO_EMBEDDING, input=textos)["embeddings"]
+    # As marcas "[p. 92]" servem para o LLM citar, mas não dizem nada sobre o assunto:
+    # saem do texto que vira vetor. O Chroma guarda o texto com as marcas.
+    limpos = [MARCA_PAGINA.sub("", t) for t in textos]
+    return ollama.embed(model=MODELO_EMBEDDING, input=limpos)["embeddings"]
 
 
 def main() -> None:
