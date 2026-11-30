@@ -4,6 +4,7 @@ Uso:
     uv run python -m fauna.perguntar "A jararaca-ilhoa está ameaçada? Por quê?"
     uv run python -m fauna.perguntar --trechos "..."     (mostra a busca, a verificação e a resposta original)
     uv run python -m fauna.perguntar                     (modo conversa; Enter vazio sai)
+    uv run python -m fauna.perguntar --pensar --modelo qwen3:14b "..."
 """
 
 import argparse
@@ -51,25 +52,61 @@ def montar_prompt(pergunta: str, achados: list[dict]) -> str:
     return "TRECHOS:\n\n" + "\n\n---\n\n".join(blocos) + f"\n\nPERGUNTA: {pergunta}"
 
 
-def gerar(pergunta: str, achados: list[dict]) -> str:
-    """Resposta inteira de uma vez (sem streaming): é o que o verificador precisa.
-    Antes de chamar o modelo, passa pela guarda de identidade (ver guardas.py)."""
+def campo(obj, nome: str):
+    """Lê um campo da resposta do Ollama (objeto ou dicionário, conforme a versão da biblioteca)."""
+    valor = getattr(obj, nome, None)
+    if valor is None and isinstance(obj, dict):
+        valor = obj.get(nome)
+    return valor
+
+
+TEMPERATURA = 0.2  # um pouco de variação deixa o texto mais natural no uso normal
+SEMENTE = 42  # semente do sorteio interno do modelo: com temperatura 0, deixa a resposta repetível
+
+
+def gerar_completo(
+    pergunta: str,
+    achados: list[dict],
+    modelo: str = MODELO_LLM,
+    pensar: bool = False,
+    contexto: int = 8192,
+    temperatura: float = TEMPERATURA,
+) -> dict:
+    """Gera a resposta e devolve também o "pensamento" (se pensar=True) e quantos tokens saíram.
+
+    pensar=True liga o modo de raciocínio do Qwen3: o modelo escreve um rascunho antes da
+    resposta. O Ollama devolve o rascunho separado (message.thinking), então a resposta
+    continua limpa para o verificador. O rascunho também ocupa o contexto (num_ctx).
+    Antes de chamar o modelo, passa pela guarda de identidade (ver guardas.py).
+    """
     ausente = nome_fora_dos_trechos(pergunta, [a["texto"] for a in achados])
     if ausente:
-        return f"{RECUSA[:-1]}: os trechos encontrados não falam de “{ausente}”."
+        resposta = f"{RECUSA[:-1]}: os trechos encontrados não falam de “{ausente}”."
+        return {"resposta": resposta, "pensamento": "", "tokens": 0, "guarda": True}
     r = ollama.chat(
-        model=MODELO_LLM,
+        model=modelo,
         messages=[
             {"role": "system", "content": INSTRUCOES},
             {"role": "user", "content": montar_prompt(pergunta, achados)},
         ],
-        think=False,
-        options={"temperature": 0.2, "num_ctx": 8192},
+        think=pensar,
+        options={"temperature": temperatura, "seed": SEMENTE, "num_ctx": contexto},
     )
-    return r["message"]["content"].strip()
+    msg = r["message"]
+    return {
+        "resposta": msg["content"].strip(),
+        "pensamento": (campo(msg, "thinking") or "").strip(),
+        "tokens": campo(r, "eval_count") or 0,
+        "guarda": False,
+    }
 
 
-def responder(colecao, pergunta: str, mostrar_trechos: bool) -> None:
+def gerar(pergunta: str, achados: list[dict], modelo: str = MODELO_LLM, pensar: bool = False, contexto: int = 8192, temperatura: float = TEMPERATURA) -> str:
+    """Só o texto da resposta (é o que o verificador precisa)."""
+    return gerar_completo(pergunta, achados, modelo, pensar, contexto, temperatura)["resposta"]
+
+
+def responder(colecao, pergunta: str, mostrar_trechos: bool, modelo: str = MODELO_LLM, pensar: bool = False) -> None:
     achados = buscar(colecao, pergunta)
 
     if mostrar_trechos:
@@ -79,7 +116,10 @@ def responder(colecao, pergunta: str, mostrar_trechos: bool) -> None:
             print("  " + a["texto"][:200].replace("\n", " ") + "...")
         print()
 
-    resposta = gerar(pergunta, achados)
+    saida = gerar_completo(pergunta, achados, modelo, pensar, 16384 if pensar else 8192)
+    resposta = saida["resposta"]
+    if mostrar_trechos and saida["pensamento"]:
+        print("== Pensamento do modelo ==\n" + saida["pensamento"] + "\n")
     frases = verificar(resposta, [a["texto"] for a in achados])
     corrigida = corrigir(resposta, frases)
     print(corrigida)
@@ -95,16 +135,18 @@ def responder(colecao, pergunta: str, mostrar_trechos: bool) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description="Pergunte sobre os répteis do Livro Vermelho")
     p.add_argument("pergunta", nargs="?")
-    p.add_argument("--trechos", action="store_true", help="mostra os pedaços encontrados pela busca")
+    p.add_argument("--trechos", action="store_true", help="mostra a busca, a verificação e (se houver) o pensamento")
+    p.add_argument("--modelo", default=MODELO_LLM, help=f"modelo do Ollama (padrão: {MODELO_LLM})")
+    p.add_argument("--pensar", action="store_true", help="liga o modo de raciocínio (think=True)")
     args = p.parse_args()
 
     colecao = chromadb.PersistentClient(path=str(CHROMA)).get_collection(COLECAO)
 
     if args.pergunta:
-        responder(colecao, args.pergunta, args.trechos)
+        responder(colecao, args.pergunta, args.trechos, args.modelo, args.pensar)
         return
     while pergunta := input("Pergunta (Enter para sair): ").strip():
-        responder(colecao, pergunta, args.trechos)
+        responder(colecao, pergunta, args.trechos, args.modelo, args.pensar)
 
 
 if __name__ == "__main__":

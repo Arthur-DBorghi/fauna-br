@@ -11,21 +11,28 @@ Por pergunta:
 No fim, uma tabela por tipo de pergunta (direta, sem_nome, numero, comparacao...).
 A fidelidade do conteúdo você julga lendo, no campo "Nota" do relatório.
 
+Cada rodada gera avaliacao/resultados-<modelo>-<modo>.md e acrescenta uma linha em
+avaliacao/historico.jsonl (para comparar configurações com avaliacao/comparar.py).
+
 Uso:
     uv run python avaliacao/rodar.py
-    uv run python avaliacao/rodar.py --so 11-31     (só algumas perguntas)
+    uv run python avaliacao/rodar.py --pensar                     (modo de raciocínio)
+    uv run python avaliacao/rodar.py --modelo qwen3:14b [--pensar]
+    uv run python avaliacao/rodar.py --so 11-31                   (só algumas perguntas)
+    uv run python avaliacao/rodar.py --temperatura 0.2            (como no uso normal; padrão é 0)
 """
 
 import argparse
 import json
 import re
 import time
+from datetime import datetime
 from pathlib import Path
 
 import chromadb
 
 from fauna.config import CHROMA, COLECAO, MODELO_EMBEDDING, MODELO_LLM
-from fauna.perguntar import buscar, gerar, paginas
+from fauna.perguntar import buscar, gerar_completo, paginas
 from fauna.verificar import corrigir, normalizar, relatorio, verificar
 
 PASTA = Path(__file__).parent
@@ -55,20 +62,35 @@ def filtrar(perguntas: list[dict], so: str | None) -> list[dict]:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--so", help="ids das perguntas, ex.: 11-31 ou 1,4,9")
+    p.add_argument("--modelo", default=MODELO_LLM, help=f"modelo do Ollama (padrão: {MODELO_LLM})")
+    p.add_argument("--pensar", action="store_true", help="liga o modo de raciocínio (think=True)")
+    p.add_argument("--contexto", type=int, help="num_ctx (padrão: 8192; 16384 com --pensar)")
+    p.add_argument(
+        "--temperatura", type=float, default=0.0,
+        help="padrão 0: o modelo responde sempre do mesmo jeito, então a diferença entre rodadas vem da configuração, não da sorte",
+    )
     args = p.parse_args()
+    contexto = args.contexto or (16384 if args.pensar else 8192)
+    modo = "pensando" if args.pensar else "direto"
+    nome = f"{args.modelo.replace(':', '-')}-{modo}"
 
     linhas_jsonl = (PASTA / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()
     perguntas = filtrar([json.loads(l) for l in linhas_jsonl if l.strip()], args.so)
     colecao = chromadb.PersistentClient(path=str(CHROMA)).get_collection(COLECAO)
 
-    linhas = [f"# Resultados ({MODELO_LLM} + {MODELO_EMBEDDING}, top-3)\n"]
+    linhas = [f"# Resultados ({args.modelo}, {modo}, temperatura {args.temperatura}, contexto {contexto} + {MODELO_EMBEDDING}, top-3)\n"]
+    tempos, tokens = [], []
     resultados = []  # um dict por pergunta, para os totais e a tabela por tipo
     total = {s: 0 for s in SITUACOES}
     for q in perguntas:
         inicio = time.time()
         achados = buscar(colecao, q["pergunta"])
-        resposta = gerar(q["pergunta"], achados)
+        saida = gerar_completo(q["pergunta"], achados, args.modelo, args.pensar, contexto, args.temperatura)
+        resposta = saida["resposta"]
         segundos = time.time() - inicio
+        if not saida["guarda"]:  # recusa da guarda não chama o modelo: não entra na média
+            tempos.append(segundos)
+            tokens.append(saida["tokens"])
         frases = verificar(resposta, [a["texto"] for a in achados])
         contagem = {s: sum(f.situacao == s for f in frases) for s in SITUACOES}
         for s in SITUACOES:
@@ -104,12 +126,16 @@ def main() -> None:
             f"- **Trecho certo:** {marca(trecho)} | **Página aceita citada:** {marca(pagina)} (aceitas: {', '.join(q['paginas_aceitas']) or '—'})"
             + (f" | **Recusou:** {marca(recusa)}" if recusa is not None else ""),
             f"- **Esperada:** {q['resposta_esperada']}",
-            f"- **Resposta do modelo:** {resposta}",
+            f"- **Resposta do modelo:** {resposta}"
+            + (" _(recusa da guarda de identidade, sem chamar o modelo)_" if saida["guarda"] else ""),
             f"- **Verificação:**\n```\n{relatorio(frases) or '(nada para verificar)'}\n```",
             f"- **Resposta corrigida:** {corrigir(resposta, frases)}",
+            f"- **Tempo:** {segundos:.1f}s | tokens gerados: {saida['tokens']}",
             "- **Nota (fiel?):** ",
-            "",
         ]
+        if saida["pensamento"]:
+            linhas.append(f"<details><summary>Pensamento do modelo</summary>\n\n{saida['pensamento']}\n\n</details>")
+        linhas.append("")
 
     def col(chave: str, lista: list[dict]) -> str:
         return taxa([r[chave] for r in lista])
@@ -128,9 +154,38 @@ def main() -> None:
         grupo = [r for r in resultados if r["tipo"] == tipo]
         resumo.append(f"| {tipo} | {len(grupo)} | {col('especie', grupo)} | {col('trecho', grupo)} | {col('pagina', grupo)} | {col('recusa', grupo)} |")
 
+    tempo_medio = sum(tempos) / len(tempos) if tempos else 0
+    tokens_medio = sum(tokens) / len(tokens) if tokens else 0
+    resumo.insert(2, f"Tempo médio por resposta: {tempo_medio:.1f}s | tokens gerados em média: {tokens_medio:.0f}")
+
     linhas[1:1] = resumo + [""]
-    (PASTA / "resultados.md").write_text("\n".join(linhas), encoding="utf-8")
-    print("\n" + "\n".join(resumo) + f"\n\nRelatório: {PASTA / 'resultados.md'}")
+    arquivo = PASTA / f"resultados-{nome}.md"
+    arquivo.write_text("\n".join(linhas), encoding="utf-8")
+
+    # Uma linha por rodada no histórico, para comparar configurações depois
+    registro = {
+        "quando": datetime.now().isoformat(timespec="minutes"),
+        "modelo": args.modelo,
+        "modo": modo,
+        "contexto": contexto,
+        "temperatura": args.temperatura,
+        "perguntas": len(resultados),
+        "especie": col("especie", resultados),
+        "trecho": col("trecho", resultados),
+        "pagina": col("pagina", resultados),
+        "recusa": col("recusa", resultados),
+        "precisao": precisao,
+        "frases": total,
+        "tempo_medio_s": round(tempo_medio, 1),
+        "tokens_medio": round(tokens_medio),
+        "por_tipo": {
+            tipo: {k: col(k, [r for r in resultados if r["tipo"] == tipo]) for k in ("trecho", "pagina", "recusa")}
+            for tipo in dict.fromkeys(r["tipo"] for r in resultados)
+        },
+    }
+    with open(PASTA / "historico.jsonl", "a", encoding="utf-8") as h:
+        h.write(json.dumps(registro, ensure_ascii=False) + "\n")
+    print("\n" + "\n".join(resumo) + f"\n\nRelatório: {arquivo}\nHistórico: {PASTA / 'historico.jsonl'}")
 
 
 if __name__ == "__main__":
