@@ -60,7 +60,9 @@ def montar_prompt(pergunta: str, achados: list[dict]) -> str:
     blocos = []
     for n, a in enumerate(achados, start=1):
         especie = a["meta"]["especie"] or "texto geral"
-        blocos.append(f"[Trecho {n} | {especie} | {origem(a['meta'])}]\n{a['texto']}")
+        # O cabeçalho diz a fonte, mas NÃO o intervalo de páginas: com "Vol. V, p. 79-81" no
+        # cabeçalho, o modelo copiava o intervalo como citação. As páginas vêm das marcas [p. N].
+        blocos.append(f"[Trecho {n} | {especie} | {a['meta']['fonte_curta']}]\n{a['texto']}")
     return "TRECHOS:\n\n" + "\n\n---\n\n".join(blocos) + f"\n\nPERGUNTA: {pergunta}"
 
 
