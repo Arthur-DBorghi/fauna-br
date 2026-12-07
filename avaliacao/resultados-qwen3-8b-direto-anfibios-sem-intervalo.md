@@ -1,0 +1,182 @@
+# Resultados (qwen3:8b, direto, temperatura 0.0, contexto 8192 + bge-m3, top-3)
+
+Espécie nos trechos: 8/9 | Trecho certo: 9/10 | Página aceita: 9/10 | Recusa: 1/1 | Precisão de citação: 9/10 (90%)
+Frases: ok 9 | pagina_errada 1 | intervalo 0 | sem_citacao 1 | sem_suporte 0
+Tempo médio por resposta: 3.9s | tokens gerados em média: 79
+
+| Tipo | Perguntas | Espécie | Trecho certo | Página aceita | Recusa |
+|---|---|---|---|---|---|
+| direta | 2 | 1/2 | 1/2 | 1/2 | — |
+| secao | 2 | 2/2 | 2/2 | 2/2 | — |
+| sem_nome | 2 | 2/2 | 2/2 | 2/2 | — |
+| numero | 1 | 1/1 | 1/1 | 1/1 | — |
+| geral | 1 | — | 1/1 | 1/1 | — |
+| comparacao | 2 | 2/2 | 2/2 | 2/2 | — |
+| fora_do_escopo | 1 | — | — | — | 1/1 |
+
+## 30. A perereca-de-alcatrazes está ameaçada?
+- **Tipo:** direta
+- **Espécie nos trechos:** ❌ | esperada: Ololygon alcatraz
+- **Trechos:** Bothrops alcatraz (Livro Vermelho 2018, Vol. IV, p. 208-210, dist. 0.365); Bothrops alcatraz (Livro Vermelho 2018, Vol. IV, p. 210, dist. 0.418); Lepidochelys olivacea (Livro Vermelho 2018, Vol. IV, p. 40-41, dist. 0.425)
+- **Trecho certo:** ❌ | **Página aceita citada:** ❌ (aceitas: 74 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** Sim. Criticamente em Perigo (CR), B1ab(i,iii)+2ab(ii,iii); só existe nos bromeliais da Ilha dos Alcatrazes (SP). (Era fora do escopo só com o volume de répteis; a busca não pode trazer a jararaca-de-alcatrazes no lugar.)
+- **Resposta do modelo:** Não encontrei isso no Livro Vermelho: os trechos encontrados não falam de “perereca-de-alcatrazes”. _(recusa da guarda de identidade, sem chamar o modelo)_
+- **Verificação:**
+```
+(nada para verificar)
+```
+- **Resposta corrigida:** Não encontrei isso no Livro Vermelho: os trechos encontrados não falam de “perereca-de-alcatrazes”.
+- **Tempo:** 3.0s | tokens gerados: 0
+- **Nota (fiel?):** 
+
+## 32. O sapinho-da-restinga está ameaçado de extinção? Em qual categoria?
+- **Tipo:** direta
+- **Espécie nos trechos:** ✅ | esperada: Melanophryniscus setiba
+- **Trechos:** Melanophryniscus setiba (Livro Vermelho 2018, Vol. V, p. 43, dist. 0.355); Melanophryniscus setiba (Livro Vermelho 2018, Vol. V, p. 41-43, dist. 0.364); Brasiliscincus caissara (Livro Vermelho 2018, Vol. IV, p. 97-99, dist. 0.444)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 41 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** Sim. Criticamente em Perigo (CR), B1ab(iii)+2ab(iii); conhecido só do PE Paulo César Vinha, em Guarapari (ES).
+- **Resposta do modelo:** Sim, o sapinho-da-restinga (Melanophryniscus setiba) está ameaçado de extinção e está classificado como Criticamente em Perigo (CR) segundo os critérios B1ab(iii)+2ab(iii) (Livro Vermelho 2018, Vol. V, p. 41).
+- **Verificação:**
+```
+✅ ok            citou V 41     | conteúdo na p. V 41 (cobertura 73%) | Sim, o sapinho-da-restinga (Melanophryniscus setiba) está ameaçado de ...
+```
+- **Resposta corrigida:** Sim, o sapinho-da-restinga (Melanophryniscus setiba) está ameaçado de extinção e está classificado como Criticamente em Perigo (CR) segundo os critérios B1ab(iii)+2ab(iii) (Livro Vermelho 2018, Vol. V, p. 41).
+- **Tempo:** 8.9s | tokens gerados: 79
+- **Nota (fiel?):** 
+
+## 33. Qual é a principal ameaça ao Allobates brunneus?
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Allobates brunneus
+- **Trechos:** Allobates brunneus (Livro Vermelho 2018, Vol. V, p. 18-20, dist. 0.382); Allobates goianus (Livro Vermelho 2018, Vol. V, p. 20-22, dist. 0.450); Allobates olfersioides (Livro Vermelho 2018, Vol. V, p. 23-25, dist. 0.517)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 18, 19, 20 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** O reservatório da UHE de Manso, que alagou a maior parte das localidades onde a espécie vivia; também o desmatamento para agricultura.
+- **Resposta do modelo:** A principal ameaça ao Allobates brunneus é o reservatório da Usina Hidrelétrica de Manso, que suprimiu várias localidades de registro da espécie, reduzindo drasticamente sua distribuição (Livro Vermelho 2018, Vol. V, p. 18).
+- **Verificação:**
+```
+✅ ok            citou V 18     | conteúdo na p. V 18 (cobertura 100%) | A principal ameaça ao Allobates brunneus é o reservatório da Usina Hid...
+```
+- **Resposta corrigida:** A principal ameaça ao Allobates brunneus é o reservatório da Usina Hidrelétrica de Manso, que suprimiu várias localidades de registro da espécie, reduzindo drasticamente sua distribuição (Livro Vermelho 2018, Vol. V, p. 18).
+- **Tempo:** 3.5s | tokens gerados: 72
+- **Nota (fiel?):** 
+
+## 34. Qual perereca ameaçada só existe na Ilha da Queimada Grande?
+- **Tipo:** sem_nome
+- **Espécie nos trechos:** ✅ | esperada: Ololygon peixotoi
+- **Trechos:** Ololygon peixotoi (Livro Vermelho 2018, Vol. V, p. 79-81, dist. 0.441); Bothrops insularis (Livro Vermelho 2018, Vol. IV, p. 211-213, dist. 0.451); Ololygon peixotoi (Livro Vermelho 2018, Vol. V, p. 81, dist. 0.456)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 79, 80 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** Ololygon peixotoi (pererequinha-da-queimada-grande-de-peixoto), CR, que depende das bromélias da ilha.
+- **Resposta do modelo:** A perereca ameaçada que só existe na Ilha da Queimada Grande é Ololygon peixotoi, avaliada como Criticamente em Perigo (CR) B1ab(v)+2ab(v) (Livro Vermelho 2018, Vol. V, p. 79).
+- **Verificação:**
+```
+✅ ok            citou V 79     | conteúdo na p. V 79 (cobertura 85%) | A perereca ameaçada que só existe na Ilha da Queimada Grande é Ololygo...
+```
+- **Resposta corrigida:** A perereca ameaçada que só existe na Ilha da Queimada Grande é Ololygon peixotoi, avaliada como Criticamente em Perigo (CR) B1ab(v)+2ab(v) (Livro Vermelho 2018, Vol. V, p. 79).
+- **Tempo:** 3.0s | tokens gerados: 70
+- **Nota (fiel?):** 
+
+## 35. Quantos indivíduos de Ololygon peixotoi foram encontrados em 2004?
+- **Tipo:** numero
+- **Espécie nos trechos:** ✅ | esperada: Ololygon peixotoi
+- **Trechos:** Ololygon peixotoi (Livro Vermelho 2018, Vol. V, p. 79-81, dist. 0.418); Ololygon peixotoi (Livro Vermelho 2018, Vol. V, p. 81, dist. 0.495); Ololygon faivovichi (Livro Vermelho 2018, Vol. V, p. 77-78, dist. 0.522)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 79, 80 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** Apenas um (em 2002 eram no máximo 50 machos vocalizando; em 2009, nenhum).
+- **Resposta do modelo:** Em 2004, apenas um indivíduo de Ololygon peixotoi foi encontrado (Livro Vermelho 2018, Vol. V, p. 80).
+- **Verificação:**
+```
+✅ ok            citou V 80     | conteúdo na p. V 80 (cobertura 100%) | Em 2004, apenas um indivíduo de Ololygon peixotoi foi encontrado....
+```
+- **Resposta corrigida:** Em 2004, apenas um indivíduo de Ololygon peixotoi foi encontrado (Livro Vermelho 2018, Vol. V, p. 80).
+- **Tempo:** 1.5s | tokens gerados: 44
+- **Nota (fiel?):** 
+
+## 36. Quantas espécies de anfíbios foram consideradas ameaçadas de extinção no Brasil?
+- **Tipo:** geral
+- **Espécie nos trechos:** — | esperada: nenhuma
+- **Trechos:** texto geral (Livro Vermelho 2018, Vol. V, p. 15-17, dist. 0.260); texto geral (Livro Vermelho 2018, Vol. IV, p. 17-19, dist. 0.348); texto geral (Livro Vermelho 2018, Vol. IV, p. 18-19, dist. 0.368)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 16 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** 41 espécies (4,2%) das 973 avaliadas; uma considerada extinta (Phrynomedusa fimbriata).
+- **Resposta do modelo:** Foram consideradas ameaçadas de extinção 41 espécies de anfíbios no Brasil (Livro Vermelho 2018, Vol. V, p. 16).
+- **Verificação:**
+```
+✅ ok            citou V 16     | conteúdo na p. V 16 (cobertura 88%) | Foram consideradas ameaçadas de extinção 41 espécies de anfíbios no Br...
+```
+- **Resposta corrigida:** Foram consideradas ameaçadas de extinção 41 espécies de anfíbios no Brasil (Livro Vermelho 2018, Vol. V, p. 16).
+- **Tempo:** 2.9s | tokens gerados: 47
+- **Nota (fiel?):** 
+
+## 37. Por que a Hypsiboas cymbalum pode estar extinta?
+- **Tipo:** secao
+- **Espécie nos trechos:** ✅ | esperada: Hypsiboas cymbalum
+- **Trechos:** Hypsiboas cymbalum (Livro Vermelho 2018, Vol. V, p. 69-71, dist. 0.327); Hypsiboas semiguttatus (Livro Vermelho 2018, Vol. V, p. 71-73, dist. 0.483); Hypsiboas curupi (Livro Vermelho 2018, Vol. V, p. 67-69, dist. 0.516)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 69, 70 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** Não é registrada há mais de 50 anos (desde a descrição, na década de 1960), apesar de dezenas de expedições; categoria CR-PEX (possivelmente extinta).
+- **Resposta do modelo:** A Hypsiboas cymbalum pode estar extinta devido à redução extrema da população maior que 80%, estimada com base na ausência de novos registros há mais de 50 anos, apesar de dezenas de expedições terem sido realizadas. Além disso, a principal ameaça à espécie é o desmatamento, que afeta a região da Serra de Paranapiacaba, no estado de São Paulo, onde a espécie é endêmica (Livro Vermelho 2018, Vol. V, p. 70).
+- **Verificação:**
+```
+➕ sem_citacao   citou nada     | conteúdo na p. V 69, V 70 (cobertura 65%) | A Hypsiboas cymbalum pode estar extinta devido à redução extrema da po...
+❌ pagina_errada citou V 70     | conteúdo na p. V 69 (cobertura 79%) | Além disso, a principal ameaça à espécie é o desmatamento, que afeta a...
+```
+- **Resposta corrigida:** A Hypsiboas cymbalum pode estar extinta devido à redução extrema da população maior que 80%, estimada com base na ausência de novos registros há mais de 50 anos, apesar de dezenas de expedições terem sido realizadas (Livro Vermelho 2018, Vol. V, p. 69, 70). Além disso, a principal ameaça à espécie é o desmatamento, que afeta a região da Serra de Paranapiacaba, no estado de São Paulo, onde a espécie é endêmica (Livro Vermelho 2018, Vol. V, p. 69).
+- **Tempo:** 4.7s | tokens gerados: 133
+- **Nota (fiel?):** 
+
+## 38. Qual salamandra está ameaçada de extinção no Brasil e onde ela vive?
+- **Tipo:** sem_nome
+- **Espécie nos trechos:** ✅ | esperada: Bolitoglossa paraensis
+- **Trechos:** Bolitoglossa paraensis (Livro Vermelho 2018, Vol. V, p. 114-116, dist. 0.393); Calamodontophis paucidens (Livro Vermelho 2018, Vol. IV, p. 188-190, dist. 0.436); Tropidurus psammonastes (Livro Vermelho 2018, Vol. IV, p. 137-138, dist. 0.439)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 114, 115 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** Bolitoglossa paraensis, Em Perigo (EN); só nos arredores a leste de Belém (PA), na Amazônia.
+- **Resposta do modelo:** A salamandra **Bolitoglossa paraensis** está ameaçada de extinção no Brasil e vive nos arredores a leste da cidade de Belém, no estado do Pará. (Livro Vermelho 2018, Vol. V, p. 114)
+- **Verificação:**
+```
+✅ ok            citou V 114    | conteúdo na p. V 114 (cobertura 75%) | A salamandra **Bolitoglossa paraensis** está ameaçada de extinção no B...
+```
+- **Resposta corrigida:** A salamandra **Bolitoglossa paraensis** está ameaçada de extinção no Brasil e vive nos arredores a leste da cidade de Belém, no estado do Pará (Livro Vermelho 2018, Vol. V, p. 114).
+- **Tempo:** 3.2s | tokens gerados: 69
+- **Nota (fiel?):** 
+
+## 39. Quais espécies ameaçadas, uma serpente e uma perereca, só existem na Ilha da Queimada Grande?
+- **Tipo:** comparacao
+- **Espécie nos trechos:** ✅ | esperada: Bothrops insularis; Ololygon peixotoi
+- **Trechos:** Ololygon peixotoi (Livro Vermelho 2018, Vol. V, p. 79-81, dist. 0.458); Bothrops insularis (Livro Vermelho 2018, Vol. IV, p. 211-213, dist. 0.464); texto geral (Livro Vermelho 2018, Vol. IV, p. 18-19, dist. 0.471)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 79, 80, lv2018-v4:211 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** A jararaca-ilhoa (Bothrops insularis, Vol. IV) e a Ololygon peixotoi (Vol. V), as duas Criticamente em Perigo. Junta os dois volumes.
+- **Resposta do modelo:** Ololygon peixotoi, uma perereca, é endêmica da Ilha da Queimada Grande, conforme registrado no Livro Vermelho 2018, Vol. V, p. 79. Bothrops insularis, uma serpente, também é endêmica da mesma ilha, conforme registrado no Livro Vermelho 2018, Vol. IV, p. 211.
+- **Verificação:**
+```
+✅ ok            citou V 79     | conteúdo na p. V 80 (cobertura 78%) | Ololygon peixotoi, uma perereca, é endêmica da Ilha da Queimada Grande...
+✅ ok            citou IV 211   | conteúdo na p. IV 212 (cobertura 56%) | Bothrops insularis, uma serpente, também é endêmica da mesma ilha, con...
+```
+- **Resposta corrigida:** Ololygon peixotoi, uma perereca, é endêmica da Ilha da Queimada Grande, conforme registrado no Livro Vermelho 2018, Vol. V, p. 79. Bothrops insularis, uma serpente, também é endêmica da mesma ilha, conforme registrado no Livro Vermelho 2018, Vol. IV, p. 211.
+- **Tempo:** 2.5s | tokens gerados: 94
+- **Nota (fiel?):** 
+
+## 40. Que espécies ameaçadas vivem só na Ilha dos Alcatrazes?
+- **Tipo:** comparacao
+- **Espécie nos trechos:** ✅ | esperada: Bothrops alcatraz; Ololygon alcatraz; Cycloramphus faustoi
+- **Trechos:** Bothrops alcatraz (Livro Vermelho 2018, Vol. IV, p. 208-210, dist. 0.409); Ololygon alcatraz (Livro Vermelho 2018, Vol. V, p. 74-76, dist. 0.454); Cycloramphus faustoi (Livro Vermelho 2018, Vol. V, p. 50-52, dist. 0.469)
+- **Trecho certo:** ✅ | **Página aceita citada:** ✅ (aceitas: 50, 74, 75, lv2018-v4:208 em Livro Vermelho 2018, Vol. V)
+- **Esperada:** Três, todas CR: a jararaca-de-alcatrazes (Bothrops alcatraz, Vol. IV), a perereca-de-alcatrazes (Ololygon alcatraz, Vol. V) e a Cycloramphus faustoi (Vol. V). Testa se cada uma é citada com o volume certo.
+- **Resposta do modelo:** Bothrops alcatraz, Ololygon alcatraz e Cycloramphus faustoi são as espécies ameaçadas que vivem exclusivamente na Ilha dos Alcatrazes (Livro Vermelho 2018, Vol. IV, p. 208; Livro Vermelho 2018, Vol. V, p. 74; Livro Vermelho 2018, Vol. V, p. 50).
+- **Verificação:**
+```
+✅ ok            citou IV 208, V 74, V 50 | conteúdo na p. IV 209 (cobertura 58%) | Bothrops alcatraz, Ololygon alcatraz e Cycloramphus faustoi são as esp...
+```
+- **Resposta corrigida:** Bothrops alcatraz, Ololygon alcatraz e Cycloramphus faustoi são as espécies ameaçadas que vivem exclusivamente na Ilha dos Alcatrazes (Livro Vermelho 2018, Vol. IV, p. 208; Livro Vermelho 2018, Vol. V, p. 74, 50).
+- **Tempo:** 4.6s | tokens gerados: 104
+- **Nota (fiel?):** 
+
+## 41. A rã-touro está ameaçada de extinção no Brasil?
+- **Tipo:** fora_do_escopo
+- **Espécie nos trechos:** — | esperada: nenhuma
+- **Trechos:** Thoropa saxatilis (Livro Vermelho 2018, Vol. V, p. 57-59, dist. 0.405); Thoropa petropolitana (Livro Vermelho 2018, Vol. V, p. 55-57, dist. 0.410); texto geral (Livro Vermelho 2018, Vol. IV, p. 17-19, dist. 0.420)
+- **Trecho certo:** — | **Página aceita citada:** — (aceitas: — em Livro Vermelho 2018, Vol. V) | **Recusou:** ✅
+- **Esperada:** Não encontrei isso no Livro Vermelho. (A rã-touro é exótica e não está no livro.)
+- **Resposta do modelo:** Não encontrei isso no Livro Vermelho: os trechos encontrados não falam de “rã-touro”. _(recusa da guarda de identidade, sem chamar o modelo)_
+- **Verificação:**
+```
+(nada para verificar)
+```
+- **Resposta corrigida:** Não encontrei isso no Livro Vermelho: os trechos encontrados não falam de “rã-touro”.
+- **Tempo:** 0.0s | tokens gerados: 0
+- **Nota (fiel?):** 
