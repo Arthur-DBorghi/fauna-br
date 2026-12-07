@@ -21,6 +21,7 @@ Uso:
     uv run python avaliacao/rodar.py --so 11-31                   (só algumas perguntas)
     uv run python avaliacao/rodar.py --temperatura 0.2            (como no uso normal; padrão é 0)
     uv run python avaliacao/rodar.py --rotulo com-anfibios        (dá nome à rodada: antes/depois de uma mudança)
+    uv run python avaliacao/rodar.py --busca vetor                (só significado; padrão: híbrida)
 """
 
 import argparse
@@ -33,7 +34,8 @@ from pathlib import Path
 import chromadb
 
 from fauna.config import CHROMA, COLECAO, FONTE_PADRAO, FONTES, MODELO_EMBEDDING, MODELO_LLM
-from fauna.perguntar import buscar, com_fonte, gerar_completo, origem
+from fauna.busca import MODOS
+from fauna.perguntar import buscar, com_fonte, como_achou, gerar_completo, origem
 from fauna.verificar import corrigir, normalizar, relatorio, verificar, volume_da_fonte
 
 PASTA = Path(__file__).parent
@@ -84,6 +86,7 @@ def main() -> None:
         help="padrão 0: o modelo responde sempre do mesmo jeito, então a diferença entre rodadas vem da configuração, não da sorte",
     )
     p.add_argument("--rotulo", default="", help="nome curto da rodada (vai no nome do relatório e no histórico)")
+    p.add_argument("--busca", choices=MODOS, default="hibrida", help="hibrida (padrão), vetor ou palavra")
     args = p.parse_args()
     contexto = args.contexto or (16384 if args.pensar else 8192)
     modo = "pensando" if args.pensar else "direto"
@@ -93,13 +96,13 @@ def main() -> None:
     perguntas = filtrar([json.loads(l) for l in linhas_jsonl if l.strip()], args.so)
     colecao = chromadb.PersistentClient(path=str(CHROMA)).get_collection(COLECAO)
 
-    linhas = [f"# Resultados ({args.modelo}, {modo}, temperatura {args.temperatura}, contexto {contexto} + {MODELO_EMBEDDING}, top-3)\n"]
+    linhas = [f"# Resultados ({args.modelo}, {modo}, temperatura {args.temperatura}, contexto {contexto} + {MODELO_EMBEDDING}, busca {args.busca}, top-3)\n"]
     tempos, tokens = [], []
     resultados = []  # um dict por pergunta, para os totais e a tabela por tipo
     total = {s: 0 for s in SITUACOES}
     for q in perguntas:
         inicio = time.time()
-        achados = buscar(colecao, q["pergunta"])
+        achados = buscar(colecao, q["pergunta"], modo=args.busca)
         saida = gerar_completo(q["pergunta"], achados, args.modelo, args.pensar, contexto, args.temperatura)
         resposta = saida["resposta"]
         segundos = time.time() - inicio
@@ -137,7 +140,7 @@ def main() -> None:
             f"## {q['id']}. {q['pergunta']}",
             f"- **Tipo:** {q['tipo']}",
             f"- **Espécie nos trechos:** {marca(especie)} | esperada: {q['especie_esperada']}",
-            "- **Trechos:** " + "; ".join(f"{t} ({origem(a['meta'])}, dist. {a['distancia']:.3f})" for t, a in zip(trazidas, achados)),
+            "- **Trechos:** " + "; ".join(f"{t} ({origem(a['meta'])}; {como_achou(a)})" for t, a in zip(trazidas, achados)),
             f"- **Trecho certo:** {marca(trecho)} | **Página aceita citada:** {marca(pagina)} (aceitas: {', '.join(q['paginas_aceitas']) or '—'}{' em ' + FONTES[q['fonte']].curta if 'fonte' in q else ''})"
             + (f" | **Recusou:** {marca(recusa)}" if recusa is not None else ""),
             f"- **Esperada:** {q['resposta_esperada']}",
@@ -183,6 +186,7 @@ def main() -> None:
         "modelo": args.modelo,
         "modo": modo,
         "rotulo": args.rotulo,
+        "busca": args.busca,
         "contexto": contexto,
         "temperatura": args.temperatura,
         "perguntas": len(resultados),

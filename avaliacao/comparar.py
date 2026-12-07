@@ -19,23 +19,23 @@ def main() -> None:
     for linha in arquivo.read_text(encoding="utf-8").splitlines():
         if linha.strip():
             r = json.loads(linha)
-            ultimas[(r["modelo"], r["modo"], r.get("rotulo", ""), r.get("temperatura"), r["perguntas"])] = r  # a última de cada configuração vence
+            ultimas[(r["modelo"], r["modo"], r.get("busca", "vetor"), r.get("rotulo", ""), r.get("temperatura"), r["perguntas"])] = r  # a última de cada configuração vence
 
-    colunas = ["Modelo", "Modo", "Rótulo", "Temp.", "Perg.", "Trecho certo", "Página aceita", "Precisão citação", "Recusa", "Sem suporte", "Tempo médio", "Tokens"]
+    colunas = ["Modelo", "Modo", "Busca", "Rótulo", "Temp.", "Perg.", "Trecho certo", "Página aceita", "Precisão citação", "Recusa", "Sem suporte", "Tempo médio", "Tokens"]
     print("| " + " | ".join(colunas) + " |")
     print("|" + "---|" * len(colunas))
     for r in ultimas.values():
         print(
-            f"| {r['modelo']} | {r['modo']} | {r.get('rotulo') or '—'} | {r.get('temperatura', '?')} | {r['perguntas']} | {r['trecho']} | {r['pagina']} | {r['precisao']} | "
+            f"| {r['modelo']} | {r['modo']} | {r.get('busca', 'vetor')} | {r.get('rotulo') or '—'} | {r.get('temperatura', '?')} | {r['perguntas']} | {r['trecho']} | {r['pagina']} | {r['precisao']} | "
             f"{r['recusa']} | {r['frases']['sem_suporte']} | {r['tempo_medio_s']}s | {r['tokens_medio']} |"
         )
     print("\nPor tipo (página aceita):")
     tipos = list(dict.fromkeys(t for r in ultimas.values() for t in r["por_tipo"]))
-    print("| Modelo | Modo | Rótulo | " + " | ".join(tipos) + " |")
-    print("|" + "---|" * (len(tipos) + 3))
+    print("| Modelo | Modo | Busca | Rótulo | " + " | ".join(tipos) + " |")
+    print("|" + "---|" * (len(tipos) + 4))
     for r in ultimas.values():
         valores = [r["por_tipo"].get(t, {}).get("pagina" if t != "fora_do_escopo" else "recusa", "—") for t in tipos]
-        print(f"| {r['modelo']} | {r['modo']} | {r.get('rotulo') or '—'} | " + " | ".join(valores) + " |")
+        print(f"| {r['modelo']} | {r['modo']} | {r.get('busca', 'vetor')} | {r.get('rotulo') or '—'} | " + " | ".join(valores) + " |")
 
 
 if __name__ == "__main__":

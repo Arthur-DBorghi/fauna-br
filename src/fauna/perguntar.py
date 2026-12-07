@@ -5,6 +5,7 @@ Uso:
     uv run python -m fauna.perguntar --trechos "..."     (mostra a busca, a verificação e a resposta original)
     uv run python -m fauna.perguntar                     (modo conversa; Enter vazio sai)
     uv run python -m fauna.perguntar --pensar --modelo qwen3:14b "..."
+    uv run python -m fauna.perguntar --busca vetor "..."  (só significado; padrão: híbrida, ver busca.py)
 """
 
 import argparse
@@ -12,6 +13,7 @@ import argparse
 import chromadb
 import ollama
 
+from fauna.busca import CANDIDATOS, MODOS, indice_da_colecao, juntar_rrf
 from fauna.config import CHROMA, COLECAO, MODELO_EMBEDDING, MODELO_LLM
 from fauna.guardas import RECUSA, nome_fora_dos_trechos
 from fauna.verificar import corrigir, relatorio, verificar
@@ -47,13 +49,46 @@ def com_fonte(achados: list[dict]) -> list[tuple[str, str]]:
     return [(a["texto"], a["meta"]["fonte_curta"]) for a in achados]
 
 
-def buscar(colecao, pergunta: str, k: int = K) -> list[dict]:
-    vetor = ollama.embed(model=MODELO_EMBEDDING, input=[pergunta])["embeddings"][0]
-    r = colecao.query(query_embeddings=[vetor], n_results=k)
-    return [
-        {"id": i, "texto": t, "meta": m, "distancia": d}
-        for i, t, m, d in zip(r["ids"][0], r["documents"][0], r["metadatas"][0], r["distances"][0])
-    ]
+def buscar(colecao, pergunta: str, k: int = K, modo: str = "hibrida") -> list[dict]:
+    """Devolve os k pedaços mais relevantes.
+
+    modo "vetor": só significado (embeddings no Chroma), como era antes.
+    modo "palavra": só palavras (BM25).
+    modo "hibrida": as duas listas de CANDIDATOS juntadas por RRF (ver busca.py).
+    Cada achado guarda em que posição veio em cada busca, para entender a escolha.
+    """
+    por_id: dict[str, dict] = {}
+    listas = []
+    if modo in ("vetor", "hibrida"):
+        vetor = ollama.embed(model=MODELO_EMBEDDING, input=[pergunta])["embeddings"][0]
+        n = k if modo == "vetor" else CANDIDATOS
+        r = colecao.query(query_embeddings=[vetor], n_results=n)
+        for pos, (i, t, m, d) in enumerate(zip(r["ids"][0], r["documents"][0], r["metadatas"][0], r["distances"][0]), start=1):
+            por_id[i] = {"id": i, "texto": t, "meta": m, "distancia": d, "pos_vetor": pos, "pos_palavra": None}
+        listas.append(r["ids"][0])
+    if modo in ("palavra", "hibrida"):
+        indice = indice_da_colecao(colecao)
+        posicoes = indice.buscar(pergunta, CANDIDATOS)
+        for pos, j in enumerate(posicoes, start=1):
+            i = indice.ids[j]
+            achado = por_id.setdefault(
+                i, {"id": i, "texto": indice.textos[j], "meta": indice.metas[j], "distancia": None, "pos_vetor": None}
+            )
+            achado["pos_palavra"] = pos
+        listas.append([indice.ids[j] for j in posicoes])
+    ordem = juntar_rrf(listas) if len(listas) > 1 else [(i, 0.0) for i in listas[0]]
+    return [por_id[i] for i, _ in ordem[:k]]
+
+
+def como_achou(a: dict) -> str:
+    """"vetor 2º, palavra 1º": em que posição o pedaço veio em cada busca (— = não veio)."""
+    pv, pp = a.get("pos_vetor"), a.get("pos_palavra")
+    partes = []
+    if pv is not None or pp is not None:
+        partes.append(f"vetor {f'{pv}º' if pv else '—'}, palavra {f'{pp}º' if pp else '—'}")
+    if a.get("distancia") is not None:
+        partes.append(f"dist. {a['distancia']:.3f}")
+    return ", ".join(partes)
 
 
 def montar_prompt(pergunta: str, achados: list[dict]) -> str:
@@ -120,13 +155,13 @@ def gerar(pergunta: str, achados: list[dict], modelo: str = MODELO_LLM, pensar: 
     return gerar_completo(pergunta, achados, modelo, pensar, contexto, temperatura)["resposta"]
 
 
-def responder(colecao, pergunta: str, mostrar_trechos: bool, modelo: str = MODELO_LLM, pensar: bool = False) -> None:
-    achados = buscar(colecao, pergunta)
+def responder(colecao, pergunta: str, mostrar_trechos: bool, modelo: str = MODELO_LLM, pensar: bool = False, modo: str = "hibrida") -> None:
+    achados = buscar(colecao, pergunta, modo=modo)
 
     if mostrar_trechos:
-        print("\n== O que a busca encontrou (distância menor = mais parecido) ==")
+        print(f"\n== O que a busca encontrou (busca {modo}; posição em cada lista, distância menor = mais parecido) ==")
         for a in achados:
-            print(f"- {a['id']} | {a['meta']['especie'] or 'texto geral'} | {origem(a['meta'])} | distância {a['distancia']:.3f}")
+            print(f"- {a['id']} | {a['meta']['especie'] or 'texto geral'} | {origem(a['meta'])} | {como_achou(a)}")
             print("  " + a["texto"][:200].replace("\n", " ") + "...")
         print()
 
@@ -152,15 +187,16 @@ def main() -> None:
     p.add_argument("--trechos", action="store_true", help="mostra a busca, a verificação e (se houver) o pensamento")
     p.add_argument("--modelo", default=MODELO_LLM, help=f"modelo do Ollama (padrão: {MODELO_LLM})")
     p.add_argument("--pensar", action="store_true", help="liga o modo de raciocínio (think=True)")
+    p.add_argument("--busca", choices=MODOS, default="hibrida", help="hibrida (padrão), vetor ou palavra")
     args = p.parse_args()
 
     colecao = chromadb.PersistentClient(path=str(CHROMA)).get_collection(COLECAO)
 
     if args.pergunta:
-        responder(colecao, args.pergunta, args.trechos, args.modelo, args.pensar)
+        responder(colecao, args.pergunta, args.trechos, args.modelo, args.pensar, args.busca)
         return
     while pergunta := input("Pergunta (Enter para sair): ").strip():
-        responder(colecao, pergunta, args.trechos, args.modelo, args.pensar)
+        responder(colecao, pergunta, args.trechos, args.modelo, args.pensar, args.busca)
 
 
 if __name__ == "__main__":
