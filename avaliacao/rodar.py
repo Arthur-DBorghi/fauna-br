@@ -20,6 +20,7 @@ Uso:
     uv run python avaliacao/rodar.py --modelo qwen3:14b [--pensar]
     uv run python avaliacao/rodar.py --so 11-31                   (só algumas perguntas)
     uv run python avaliacao/rodar.py --temperatura 0.2            (como no uso normal; padrão é 0)
+    uv run python avaliacao/rodar.py --rotulo com-anfibios        (dá nome à rodada: antes/depois de uma mudança)
 """
 
 import argparse
@@ -31,9 +32,9 @@ from pathlib import Path
 
 import chromadb
 
-from fauna.config import CHROMA, COLECAO, MODELO_EMBEDDING, MODELO_LLM
-from fauna.perguntar import buscar, gerar_completo, paginas
-from fauna.verificar import corrigir, normalizar, relatorio, verificar
+from fauna.config import CHROMA, COLECAO, FONTE_PADRAO, FONTES, MODELO_EMBEDDING, MODELO_LLM
+from fauna.perguntar import buscar, com_fonte, gerar_completo, origem
+from fauna.verificar import corrigir, normalizar, relatorio, verificar, volume_da_fonte
 
 PASTA = Path(__file__).parent
 SITUACOES = ["ok", "pagina_errada", "intervalo", "sem_citacao", "sem_suporte"]
@@ -47,6 +48,19 @@ def marca(valor: bool | None) -> str:
 def taxa(lista: list[bool | None]) -> str:
     validos = [v for v in lista if v is not None]
     return f"{sum(validos)}/{len(validos)}" if validos else "—"
+
+
+def paginas_aceitas(q: dict) -> set[tuple[str, str]]:
+    """Páginas onde o fato está, como (fonte, página). Cada página é da fonte da pergunta
+    (campo "fonte"; padrão: répteis), ou diz a sua: "lv2018-v4:211" (perguntas que juntam dois volumes).
+    Sem isso, a p. 74 do Vol. IV valeria para uma pergunta sobre a p. 74 do Vol. V."""
+    fonte_q = q.get("fonte", FONTE_PADRAO)
+    return {tuple(pg.split(":", 1)) if ":" in pg else (fonte_q, pg) for pg in q["paginas_aceitas"]}
+
+
+def cita(volume: str | None, pagina: str, aceita: tuple[str, str]) -> bool:
+    fonte, pg = aceita
+    return pagina == pg and volume in (None, volume_da_fonte(FONTES[fonte].curta))
 
 
 def filtrar(perguntas: list[dict], so: str | None) -> list[dict]:
@@ -69,10 +83,11 @@ def main() -> None:
         "--temperatura", type=float, default=0.0,
         help="padrão 0: o modelo responde sempre do mesmo jeito, então a diferença entre rodadas vem da configuração, não da sorte",
     )
+    p.add_argument("--rotulo", default="", help="nome curto da rodada (vai no nome do relatório e no histórico)")
     args = p.parse_args()
     contexto = args.contexto or (16384 if args.pensar else 8192)
     modo = "pensando" if args.pensar else "direto"
-    nome = f"{args.modelo.replace(':', '-')}-{modo}"
+    nome = f"{args.modelo.replace(':', '-')}-{modo}" + (f"-{args.rotulo}" if args.rotulo else "")
 
     linhas_jsonl = (PASTA / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()
     perguntas = filtrar([json.loads(l) for l in linhas_jsonl if l.strip()], args.so)
@@ -91,7 +106,7 @@ def main() -> None:
         if not saida["guarda"]:  # recusa da guarda não chama o modelo: não entra na média
             tempos.append(segundos)
             tokens.append(saida["tokens"])
-        frases = verificar(resposta, [a["texto"] for a in achados])
+        frases = verificar(resposta, com_fonte(achados))
         contagem = {s: sum(f.situacao == s for f in frases) for s in SITUACOES}
         for s in SITUACOES:
             total[s] += contagem[s]
@@ -101,13 +116,13 @@ def main() -> None:
         tem_especie = all(e[:1].isupper() and " " in e for e in esperadas)
         especie = all(e in trazidas for e in esperadas) if tem_especie else None
 
-        aceitas = set(q["paginas_aceitas"])
+        aceitas = paginas_aceitas(q)  # {("lv2018-v5", "74"), ...}
         # Marca seguida do cabeçalho "continuação da ficha" não conta: o cabeçalho leva a página
         # onde a ficha começa, mas o conteúdo daquela página não veio no trecho.
-        nos_trechos = {pg for a in achados for pg in MARCA_DE_CONTEUDO.findall(a["texto"])}
+        nos_trechos = {(a["meta"].get("fonte"), pg) for a in achados for pg in MARCA_DE_CONTEUDO.findall(a["texto"])}
         trecho = bool(aceitas & nos_trechos) if aceitas else None
-        citadas = {pg for f in frases for pg in f.citadas}
-        pagina = bool(aceitas & citadas) if aceitas else None
+        # Citação sem volume conta para qualquer volume (o verificador também aceita)
+        pagina = any(cita(vol, pg, aceita) for f in frases for vol, pg in f.citadas_vol for aceita in aceitas) if aceitas else None
         recusa = normalizar(resposta).startswith("nao encontrei") if q["tipo"] == "fora_do_escopo" else None
 
         r = {"tipo": q["tipo"], "especie": especie, "trecho": trecho, "pagina": pagina, "recusa": recusa}
@@ -122,8 +137,8 @@ def main() -> None:
             f"## {q['id']}. {q['pergunta']}",
             f"- **Tipo:** {q['tipo']}",
             f"- **Espécie nos trechos:** {marca(especie)} | esperada: {q['especie_esperada']}",
-            "- **Trechos:** " + "; ".join(f"{t} (p. {paginas(a['meta'])}, dist. {a['distancia']:.3f})" for t, a in zip(trazidas, achados)),
-            f"- **Trecho certo:** {marca(trecho)} | **Página aceita citada:** {marca(pagina)} (aceitas: {', '.join(q['paginas_aceitas']) or '—'})"
+            "- **Trechos:** " + "; ".join(f"{t} ({origem(a['meta'])}, dist. {a['distancia']:.3f})" for t, a in zip(trazidas, achados)),
+            f"- **Trecho certo:** {marca(trecho)} | **Página aceita citada:** {marca(pagina)} (aceitas: {', '.join(q['paginas_aceitas']) or '—'}{' em ' + FONTES[q['fonte']].curta if 'fonte' in q else ''})"
             + (f" | **Recusou:** {marca(recusa)}" if recusa is not None else ""),
             f"- **Esperada:** {q['resposta_esperada']}",
             f"- **Resposta do modelo:** {resposta}"
@@ -167,6 +182,7 @@ def main() -> None:
         "quando": datetime.now().isoformat(timespec="minutes"),
         "modelo": args.modelo,
         "modo": modo,
+        "rotulo": args.rotulo,
         "contexto": contexto,
         "temperatura": args.temperatura,
         "perguntas": len(resultados),

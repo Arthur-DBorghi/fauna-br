@@ -15,9 +15,12 @@ Formato de uma ficha no volume de répteis (2018):
     Justificativa ... Ameaças ... Pesquisas
 
 Depois da última ficha vem "Referências Bibliográficas", que fica de fora.
+O volume de anfíbios (Vol. V) tem o mesmo formato, com as seções extras "Outros nomes
+aplicados ao táxon" e "Notas taxonômicas", que entram no texto normalmente.
 
 Uso:
-    uv run python -m fauna.cortar
+    uv run python -m fauna.cortar                       (todas as fontes já carregadas)
+    uv run python -m fauna.cortar --fonte lv2018-v5     (só uma fonte)
     uv run python -m fauna.cortar --modo tamanho        (força o modo simples, por tamanho)
 """
 
@@ -25,7 +28,7 @@ import argparse
 import json
 import re
 
-from fauna.config import FONTE, PAGINAS_JSON, PEDACOS_JSON
+from fauna.config import FONTES, paginas_json, pedacos_json
 
 MARCADOR = re.compile(r"Categoria de risco de extin", re.IGNORECASE)
 FIM_DAS_FICHAS = re.compile(r"^Referências Bibliográficas", re.IGNORECASE)
@@ -92,19 +95,34 @@ def campos_da_ficha(bloco: list[tuple[str, str]]) -> dict:
         elif l.startswith("Família:"):
             campos["familia"] = l.split(":", 1)[1].strip()
         elif re.match(r"Nomes? comu(m|ns)\b", l):  # "Nome comum: x" ou "Nome comum desconhecido"
-            partes = [re.sub(r"^Nomes? comu(m|ns):?\s*", "", l)]
+            nomes = re.sub(r"^Nomes? comu(m|ns):?\s*", "", l)
             for seguinte in linhas[i + 1 :]:  # continua até o marcador
                 if MARCADOR.search(seguinte):
                     break
-                partes.append(seguinte)
-            campos["nome_comum"] = " ".join(partes).rstrip(",")
+                nomes = juntar_nome(nomes, seguinte)
+            campos["nome_comum"] = nomes.rstrip(",")
         elif MARCADOR.search(l) and i + 1 < len(linhas):
             campos["categoria"] = linhas[i + 1]
             break
     return campos
 
 
-def bloco_em_pedacos(bloco: list[tuple[str, str]], especie: str, tipo: str) -> list[dict]:
+def juntar_nome(antes: str, depois: str) -> str:
+    """Junta um nome comum quebrado em duas linhas sem estragar o hífen.
+
+    No PDF, "sapinho-verde-de-barriga-vermelha" aparece como "sapinho-verde-de-barriga-" +
+    "vermelha", ou "rãzinha-verrugosa-da-serra-de" + "-brade". Juntando com espaço, o nome
+    vira "barriga- vermelha" e a guarda de identidade e a busca deixam de reconhecê-lo.
+    Também junta com hífen quando a linha termina em preposição ("admirável-da" + "barriga").
+    """
+    if antes.endswith("-") or depois.startswith("-"):
+        return antes + depois
+    if re.search(r"-(de|da|do|das|dos)$", antes):
+        return antes + "-" + depois
+    return antes + " " + depois
+
+
+def bloco_em_pedacos(bloco: list[tuple[str, str]], especie: str, tipo: str, fonte_id: str) -> list[dict]:
     """Transforma um bloco de linhas em 1+ pedaços, guardando a página de cada parte."""
     if not bloco:
         return []
@@ -153,13 +171,15 @@ def bloco_em_pedacos(bloco: list[tuple[str, str]], especie: str, tipo: str) -> l
                 "pagina_inicio": ini,
                 "pagina_fim": fim,
                 "tipo": tipo,  # "ficha" ou "texto"
-                "fonte": FONTE,
+                "fonte": fonte_id,  # "lv2018-v4": de qual livro veio (as páginas se repetem entre volumes)
+                "fonte_curta": FONTES[fonte_id].curta,  # o que vai na citação
+                "grupo": FONTES[fonte_id].grupo,
             }
         )
     return resultado
 
 
-def cortar_por_ficha(linhas: list[tuple[str, str]]) -> list[dict] | None:
+def cortar_por_ficha(linhas: list[tuple[str, str]], fonte_id: str) -> list[dict] | None:
     fim_fichas = next((i for i, (_, l) in enumerate(linhas) if FIM_DAS_FICHAS.match(l)), len(linhas))
     linhas = linhas[:fim_fichas]  # bibliografia fica de fora
     marcas = [i for i, (_, l) in enumerate(linhas) if MARCADOR.search(l)]
@@ -180,46 +200,55 @@ def cortar_por_ficha(linhas: list[tuple[str, str]]) -> list[dict] | None:
                 break
         fichas.append((inicio, ordem, especie))
 
-    pedacos = bloco_em_pedacos(linhas[: fichas[0][0]], "", "texto")  # introdução do volume
+    pedacos = bloco_em_pedacos(linhas[: fichas[0][0]], "", "texto", fonte_id)  # introdução do volume
     for k, (inicio, ordem, especie) in enumerate(fichas):
         fim = fichas[k + 1][0] if k + 1 < len(fichas) else len(linhas)
         # Os autores (entre o nome e "Ordem:") saem do texto: não ajudam a responder e
         # "poluem" o embedding. Vão para um metadado, para dar o crédito na citação.
         autores = " ".join(l for _, l in linhas[inicio + 1 : ordem])
         bloco = [linhas[inicio]] + linhas[ordem:fim]
-        for pd in bloco_em_pedacos(bloco, especie, "ficha"):
+        for pd in bloco_em_pedacos(bloco, especie, "ficha", fonte_id):
             pd["autores"] = autores
             pedacos.append(pd)
     return pedacos
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description="Corta paginas.json em pedaços -> pedacos.json")
-    p.add_argument("--modo", choices=["ficha", "tamanho"], default="ficha")
-    args = p.parse_args()
-
-    paginas = json.loads(PAGINAS_JSON.read_text(encoding="utf-8"))
+def cortar(fonte_id: str, modo: str) -> None:
+    entrada = paginas_json(fonte_id)
+    if not entrada.exists():
+        print(f"[{fonte_id}] {entrada} não existe; rode o carregar antes. Pulando.")
+        return
+    paginas = json.loads(entrada.read_text(encoding="utf-8"))
     linhas = linhas_com_pagina(paginas)
 
-    pedacos = cortar_por_ficha(linhas) if args.modo == "ficha" else None
+    pedacos = cortar_por_ficha(linhas, fonte_id) if modo == "ficha" else None
     if pedacos is None:
-        if args.modo == "ficha":
-            print("O marcador de ficha apareceu menos de 5 vezes; usando pedaços por tamanho.")
-        pedacos = bloco_em_pedacos(linhas, "", "texto")
+        if modo == "ficha":
+            print(f"[{fonte_id}] O marcador de ficha apareceu menos de 5 vezes; usando pedaços por tamanho.")
+        pedacos = bloco_em_pedacos(linhas, "", "texto", fonte_id)
 
     for i, pd in enumerate(pedacos):
-        pd["id"] = f"lv2018-v4-{i:04d}"
-    PEDACOS_JSON.write_text(json.dumps(pedacos, ensure_ascii=False, indent=1), encoding="utf-8")
+        pd["id"] = f"{fonte_id}-{i:04d}"
+    pedacos_json(fonte_id).write_text(json.dumps(pedacos, ensure_ascii=False, indent=1), encoding="utf-8")
 
     fichas = [pd for pd in pedacos if pd["tipo"] == "ficha"]
     especies = sorted({pd["especie"] for pd in fichas if pd["especie"]})
     sem_nome = sum(1 for pd in fichas if not pd["especie"])
     tamanhos = sorted(len(pd["texto"]) for pd in pedacos)
-    print(f"{len(pedacos)} pedaços ({len(fichas)} de fichas, {len(especies)} espécies) -> {PEDACOS_JSON}")
-    print(f"tamanho: mín {tamanhos[0]}, mediana {tamanhos[len(tamanhos) // 2]}, máx {tamanhos[-1]} caracteres")
+    print(f"[{fonte_id}] {len(pedacos)} pedaços ({len(fichas)} de fichas, {len(especies)} espécies) -> {pedacos_json(fonte_id)}")
+    print(f"  tamanho: mín {tamanhos[0]}, mediana {tamanhos[len(tamanhos) // 2]}, máx {tamanhos[-1]} caracteres")
     if sem_nome:
-        print(f"atenção: {sem_nome} pedaços de ficha sem nome científico identificado")
-    print("primeiras espécies:", ", ".join(especies[:6]))
+        print(f"  atenção: {sem_nome} pedaços de ficha sem nome científico identificado")
+    print("  primeiras espécies:", ", ".join(especies[:6]))
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Corta paginas.json de cada fonte em pedaços -> pedacos.json")
+    p.add_argument("--fonte", choices=list(FONTES), help="só esta fonte (padrão: todas)")
+    p.add_argument("--modo", choices=["ficha", "tamanho"], default="ficha")
+    args = p.parse_args()
+    for fonte_id in [args.fonte] if args.fonte else FONTES:
+        cortar(fonte_id, args.modo)
 
 
 if __name__ == "__main__":

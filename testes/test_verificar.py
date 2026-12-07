@@ -41,7 +41,12 @@ TRECHOS = [FICHA_PARTE_1, FICHA_PARTE_2, OUTRA_ESPECIE]
 
 
 def situacoes(resposta, trechos=TRECHOS):
-    return [(f.situacao, f.melhores) for f in verificar(resposta, trechos) if f.situacao != "ignorada"]
+    return [(f.situacao, numeros(f.melhores)) for f in verificar(resposta, trechos) if f.situacao != "ignorada"]
+
+
+def numeros(chaves):
+    """[("Livro Vermelho 2018, Vol. IV", "208")] -> ["208"]: só o número da página."""
+    return [pg for _, pg in chaves]
 
 
 def test_citacao_certa():
@@ -86,7 +91,7 @@ def test_frase_que_junta_duas_fontes_cita_as_duas():
     )
     frases = verificar(r, TRECHOS)
     assert frases[0].situacao == "sem_citacao"
-    assert frases[0].melhores == ["34", "208"]
+    assert numeros(frases[0].melhores) == ["34", "208"]
 
 
 def test_nao_encontrei_e_ignorada():
@@ -109,3 +114,57 @@ def test_citacao_solta_no_meio_do_texto():
 def test_frases_seguintes_ficam_no_mesmo_paragrafo():
     r = "Ela come centopeias e pequenos lagartos " + FONTE.format(209) + ". Vive na Ilha dos Alcatrazes perto de São Sebastião " + FONTE.format(208) + "."
     assert "\n" not in corrigir(r, verificar(r, TRECHOS))
+
+
+# --- Dois volumes: a mesma página existe nos dois livros -----------------------------------
+
+VOL_IV = "Livro Vermelho 2018, Vol. IV"
+VOL_V = "Livro Vermelho 2018, Vol. V"
+
+# Mesma p. 74 nos dois volumes, com conteúdos diferentes (é o que acontece de verdade)
+REPTIL_74 = """[p. 74]
+Ameivula nativo (lagartinho-de-Linhares) - Em Perigo (EN) B1ab(iii) - continuação da ficha
+[p. 74]
+A especulação imobiliária nas restingas do Espírito Santo e da Bahia reduz o habitat do lagarto."""
+
+ANFIBIO_74 = """[p. 74]
+Ololygon alcatraz
+Ordem: Anura
+Família: Hylidae
+Nome comum: Perereca-de-alcatrazes
+Categoria de risco de extinção e critérios
+Criticamente em Perigo (CR) B1ab(i,iii)+2ab(ii,iii)
+Justificativa
+A perereca-de-alcatrazes vive somente na Ilha dos Alcatrazes e se reproduz dentro de bromélias."""
+
+DOIS_VOLUMES = [(REPTIL_74, VOL_IV), (ANFIBIO_74, VOL_V)]
+
+
+def test_volume_certo():
+    r = "A perereca-de-alcatrazes vive somente na Ilha dos Alcatrazes e se reproduz em bromélias (Livro Vermelho 2018, Vol. V, p. 74)."
+    frases = verificar(r, DOIS_VOLUMES)
+    assert frases[0].situacao == "ok"
+    assert frases[0].melhores == [(VOL_V, "74")]
+
+
+def test_volume_errado_e_corrigido():
+    # Página certa, volume errado: a p. 74 do Vol. IV fala de um lagarto, não da perereca
+    r = "A perereca-de-alcatrazes vive somente na Ilha dos Alcatrazes e se reproduz em bromélias (Livro Vermelho 2018, Vol. IV, p. 74)."
+    frases = verificar(r, DOIS_VOLUMES)
+    assert frases[0].situacao == "pagina_errada"
+    assert "(Livro Vermelho 2018, Vol. V, p. 74)" in corrigir(r, frases)
+
+
+def test_citacao_com_dois_volumes():
+    r = (
+        "O lagarto perde habitat com a especulação imobiliária nas restingas e a perereca-de-alcatrazes "
+        "se reproduz em bromélias na Ilha dos Alcatrazes (Livro Vermelho 2018, Vol. IV, p. 74; Livro Vermelho 2018, Vol. V, p. 74)."
+    )
+    frases = verificar(r, DOIS_VOLUMES)
+    assert frases[0].citadas_vol == [("IV", "74"), ("V", "74")]
+    assert frases[0].situacao == "ok"
+
+
+def test_citacao_sem_volume_vale_para_qualquer_volume():
+    r = "A perereca-de-alcatrazes vive somente na Ilha dos Alcatrazes e se reproduz em bromélias (p. 74)."
+    assert verificar(r, DOIS_VOLUMES)[0].situacao == "ok"

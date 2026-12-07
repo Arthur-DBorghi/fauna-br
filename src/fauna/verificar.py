@@ -12,6 +12,11 @@ Como funciona:
 4. Compara com a página citada e classifica a frase:
    ok | pagina_errada | intervalo | sem_citacao | sem_suporte
 
+Com mais de um volume, a página sozinha não basta: a p. 74 existe no Vol. IV (répteis)
+e no Vol. V (anfíbios). Por isso cada página é guardada como (fonte, página), e a
+citação "(Livro Vermelho 2018, Vol. V, p. 74)" só vale para a p. 74 do Vol. V.
+Citar o volume errado conta como página errada, e a correção põe o volume certo.
+
 Uso direto (para testar):
     uv run python -m fauna.verificar "pergunta"
 """
@@ -25,6 +30,7 @@ MARCA = re.compile(r"^\[p\. ([^\]]+)\]$", re.MULTILINE)
 CITACAO = re.compile(r"\s*\(([^()]*?\bp\.\s*\d+[^()]*)\)")
 CITACAO_SOLTA = re.compile(r"Livro Vermelho(?: \d{4})?,?(?: Vol\. [IVX]+)?,?", re.IGNORECASE)
 PAGINA = re.compile(r"\bp\.\s*(\d+)(?:\s*[-–]\s*(\d+))?")
+VOLUME = re.compile(r"\bVol\.\s*([IVX]+)\b")
 FIM_DE_FRASE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ý*\"“(])")
 
 SUPORTE_MIN = 0.5  # abaixo disso, nenhuma página sustenta a frase
@@ -62,24 +68,70 @@ def pares(texto: str) -> set[str]:
     return {f"{a}_{b}" for a, b in zip(t, t[1:])}
 
 
-def paginas_dos_trechos(textos: list[str]) -> dict[str, str]:
-    """Junta o texto de cada página a partir das marcas [p. N] de todos os trechos."""
-    paginas: dict[str, str] = {}
-    for texto in textos:
+Chave = tuple[str, str]  # (fonte curta, página): ("Livro Vermelho 2018, Vol. V", "74")
+
+
+def fonte_padrao() -> str:
+    from fauna.config import FONTE_PADRAO, FONTES
+
+    return FONTES[FONTE_PADRAO].curta
+
+
+def paginas_dos_trechos(trechos: list) -> dict[Chave, str]:
+    """Junta o texto de cada página a partir das marcas [p. N] de todos os trechos.
+
+    Cada trecho é (texto, fonte curta). Um texto sozinho (como nos testes) vale como
+    sendo da fonte padrão."""
+    paginas: dict[Chave, str] = {}
+    for trecho in trechos:
+        texto, fonte = (trecho, fonte_padrao()) if isinstance(trecho, str) else trecho
         partes = MARCA.split(texto)  # ["antes", "91", "texto da 91", "92", "texto da 92", ...]
         for pagina, conteudo in zip(partes[1::2], partes[2::2]):
-            paginas[pagina] = paginas.get(pagina, "") + "\n" + conteudo
+            chave = (fonte, pagina)
+            paginas[chave] = paginas.get(chave, "") + "\n" + conteudo
     return paginas
+
+
+def volume_da_fonte(fonte: str) -> str | None:
+    achou = VOLUME.search(fonte)
+    return achou.group(1) if achou else None
+
+
+def cobre(chave: Chave, volume: str | None, pagina: str) -> bool:
+    """A citação (volume, página) aponta para esta página? Sem volume na citação, vale
+    qualquer fonte com aquele número (o modelo esqueceu o volume, mas a página pode estar certa)."""
+    fonte, pg = chave
+    return pg == pagina and (volume is None or volume_da_fonte(fonte) == volume)
+
+
+def rotulo(chave: Chave) -> str:
+    """Como a página aparece no relatório: "V 74" (volume e página)."""
+    volume = volume_da_fonte(chave[0])
+    return f"{volume} {chave[1]}" if volume else chave[1]
+
+
+def ordem(chave: Chave) -> tuple[str, int]:
+    return (chave[0], int(chave[1]) if chave[1].isdigit() else 0)
+
+
+def citar(chaves: list[Chave]) -> str:
+    """Monta a citação: "Livro Vermelho 2018, Vol. IV, p. 211, 217; Livro Vermelho 2018, Vol. V, p. 74"."""
+    por_fonte: dict[str, list[str]] = {}
+    for fonte, pg in chaves:
+        por_fonte.setdefault(fonte, []).append(pg)
+    return "; ".join(f"{fonte}, p. {', '.join(dict.fromkeys(pgs))}" for fonte, pgs in por_fonte.items())
 
 
 @dataclass
 class Frase:
     texto: str
-    citadas: list[str] = field(default_factory=list)
-    cobertas: list[str] = field(default_factory=list)  # citadas + páginas dentro de intervalos
+    citadas: list[str] = field(default_factory=list)  # números das páginas citadas
+    citadas_vol: list[tuple[str | None, str]] = field(default_factory=list)  # (volume citado ou None, página)
+    cobertas: list[tuple[str | None, str]] = field(default_factory=list)  # citadas + páginas dentro de intervalos
+    chaves_citadas: list[Chave] = field(default_factory=list)  # páginas dos trechos que a citação aponta
     intervalo: bool = False
-    melhor: str | None = None
-    melhores: list[str] = field(default_factory=list)  # 1 página, ou 2 se a frase junta duas fontes
+    melhor: Chave | None = None
+    melhores: list[Chave] = field(default_factory=list)  # 1 página, ou 2 se a frase junta duas fontes
     cobertura: float = 0.0
     situacao: str = ""
     paragrafo: int = 0
@@ -109,11 +161,20 @@ def frases_da_resposta(resposta: str) -> list[Frase]:
             if not refs and PAGINA.search(texto):
                 refs, f.solta = [texto], True
             for ref in refs:
-                for ini, fim in PAGINA.findall(ref):
+                # Lê na ordem: cada "Vol. X" vale para as páginas que vêm depois dele
+                # ("Vol. IV, p. 31; Livro Vermelho 2018, Vol. V, p. 26")
+                volume = None
+                achados = sorted(list(VOLUME.finditer(ref)) + list(PAGINA.finditer(ref)), key=lambda m: m.start())
+                for m in achados:
+                    if m.re is VOLUME:
+                        volume = m.group(1)
+                        continue
+                    ini, fim = m.group(1), m.group(2)
                     f.citadas.append(ini)
+                    f.citadas_vol.append((volume, ini))
                     f.intervalo |= bool(fim)
                     ate = int(fim) if fim and int(fim) - int(ini) < 10 else int(ini)
-                    f.cobertas += [str(pg) for pg in range(int(ini), ate + 1)]
+                    f.cobertas += [(volume, str(pg)) for pg in range(int(ini), ate + 1)]
             frases.append(f)
     return frases
 
@@ -123,12 +184,13 @@ def sem_citacao_no_texto(texto: str) -> str:
     return PAGINA.sub(" ", CITACAO_SOLTA.sub(" ", texto))
 
 
-def verificar(resposta: str, textos_trechos: list[str]) -> list[Frase]:
+def verificar(resposta: str, trechos: list) -> list[Frase]:
     """Duas medidas por página:
     - suporte: fração das PALAVRAS da frase que aparecem na página (decide se há suporte);
     - placar: suporte + fração dos PARES de palavras (decide QUAL página, desempata paráfrases).
+    trechos: lista de (texto, fonte curta), ou só textos (contam como da fonte padrão).
     """
-    paginas = paginas_dos_trechos(textos_trechos)
+    paginas = paginas_dos_trechos(trechos)
 
     def conjuntos(txt: str) -> tuple[set[str], set[str]]:
         return palavras(txt), pares(txt)
@@ -137,9 +199,9 @@ def verificar(resposta: str, textos_trechos: list[str]) -> list[Frase]:
     # Versão "estendida": a página enxerga o começo da seguinte. Serve só para ACEITAR uma
     # página citada quando a frase atravessa a virada; nunca para escolher a correção.
     estendida = {}
-    for pg, txt in paginas.items():
-        seguinte = str(int(pg) + 1) if pg.isdigit() else None
-        estendida[pg] = conjuntos(txt + " " + paginas.get(seguinte, "")[:VIZINHA])
+    for (fonte, pg), txt in paginas.items():
+        seguinte = (fonte, str(int(pg) + 1)) if pg.isdigit() else None
+        estendida[(fonte, pg)] = conjuntos(txt + " " + paginas.get(seguinte, "")[:VIZINHA])
 
     frases = frases_da_resposta(resposta)
     for f in frases:
@@ -164,12 +226,13 @@ def verificar(resposta: str, textos_trechos: list[str]) -> list[Frase]:
             juntas = (so_pagina[duas[0]][0] | so_pagina[duas[1]][0], so_pagina[duas[0]][1] | so_pagina[duas[1]][1])
             suporte_juntas = medir(juntas)[0]
             if suporte_juntas >= suporte_melhor + 0.15:  # a segunda página acrescenta muito: são duas fontes
-                f.melhores = sorted(duas, key=lambda pg: int(pg) if pg.isdigit() else 0)
+                f.melhores = sorted(duas, key=ordem)
             suporte_melhor = max(suporte_melhor, suporte_juntas)
         f.melhores = f.melhores or [f.melhor]
 
         # Páginas citadas: cada uma (com a vizinha) e, se forem várias, a soma delas
-        citadas = [pg for pg in dict.fromkeys(f.cobertas) if pg in paginas]
+        citadas = [ch for ch in paginas if any(cobre(ch, vol, pg) for vol, pg in f.cobertas)]
+        f.chaves_citadas = citadas
         med_citadas = [medir(estendida[pg]) for pg in citadas]
         if len(citadas) > 1:
             uniao = (set().union(*(so_pagina[pg][0] for pg in citadas)), set().union(*(so_pagina[pg][1] for pg in citadas)))
@@ -193,23 +256,21 @@ def verificar(resposta: str, textos_trechos: list[str]) -> list[Frase]:
 def corrigir(resposta: str, frases: list[Frase]) -> str:
     """Reescreve a resposta: troca página errada ou intervalo pela página encontrada,
     acrescenta citação onde faltou e marca frase sem suporte nos trechos."""
-    from fauna.config import FONTE_CURTA
-
     partes, anterior = [], None
     for f in frases:
         if anterior is not None and f.paragrafo != anterior:
             partes.append("\n\n")
         anterior = f.paragrafo
         if f.situacao in ("ok", "ignorada"):
-            cit = f" ({FONTE_CURTA}, p. {', '.join(dict.fromkeys(f.citadas))})" if f.citadas and not f.solta else ""
+            cit = f" ({citar(f.chaves_citadas or [(fonte_padrao(), pg) for pg in f.citadas])})" if f.citadas and not f.solta else ""
         elif f.solta and f.situacao == "intervalo":
             cit = ""  # citação solta com intervalo: fica como está (o relatório já aponta)
         elif f.solta and f.situacao == "pagina_errada":
-            cit = f" (página correta: p. {', '.join(f.melhores)})"  # a citação solta fica no texto
+            cit = f" (página correta: {citar(f.melhores)})"  # a citação solta fica no texto
         elif f.situacao == "sem_suporte":
             cit = " [⚠️ não encontrei isto nos trechos]"
         else:  # pagina_errada, intervalo, sem_citacao
-            cit = f" ({FONTE_CURTA}, p. {', '.join(f.melhores)})"
+            cit = f" ({citar(f.melhores)})"
         texto = f.texto
         final = texto[-1] if texto and texto[-1] in ".!?" else ""
         partes.append(texto[: len(texto) - len(final)] + cit + (final or "."))
@@ -229,9 +290,9 @@ def relatorio(frases: list[Frase]) -> str:
     for f in frases:
         if f.situacao == "ignorada":
             continue
-        citou = ", ".join(f.citadas) or "nada"
+        citou = ", ".join(f"{v} {pg}" if v else pg for v, pg in f.citadas_vol) or "nada"
         linhas.append(
-            f"{simbolo[f.situacao]} {f.situacao:13} citou {citou:8} | conteúdo na p. {', '.join(f.melhores)} "
+            f"{simbolo[f.situacao]} {f.situacao:13} citou {citou:8} | conteúdo na p. {', '.join(rotulo(ch) for ch in f.melhores)} "
             f"(cobertura {f.cobertura:.0%}) | {f.texto[:70]}..."
         )
     return "\n".join(linhas)
@@ -252,7 +313,7 @@ def main() -> None:
     achados = buscar(colecao, args.pergunta)
     resposta = gerar(args.pergunta, achados)
     print(resposta, "\n")
-    print(relatorio(verificar(resposta, [a["texto"] for a in achados])))
+    print(relatorio(verificar(resposta, [(a["texto"], a["meta"]["fonte_curta"]) for a in achados])))
 
 
 if __name__ == "__main__":

@@ -12,19 +12,21 @@ import argparse
 import chromadb
 import ollama
 
-from fauna.config import CHROMA, COLECAO, FONTE_CURTA, MODELO_EMBEDDING, MODELO_LLM
+from fauna.config import CHROMA, COLECAO, MODELO_EMBEDDING, MODELO_LLM
 from fauna.guardas import RECUSA, nome_fora_dos_trechos
 from fauna.verificar import corrigir, relatorio, verificar
 
 K = 3  # quantos pedaços entram no prompt
 
-INSTRUCOES = f"""Você é um assistente sobre a fauna brasileira ameaçada.
+INSTRUCOES = """Você é um assistente sobre a fauna brasileira ameaçada.
 Responda em português, usando SOMENTE os trechos fornecidos abaixo.
 Regras:
 - Dentro dos trechos, uma linha "[p. N]" marca o começo da página N. Cada frase está na página
   da última marca "[p. N]" que aparece ANTES dela.
-- Depois de cada afirmação, cite a fonte no formato ({FONTE_CURTA}, p. N), com a página exata
-  onde a informação aparece, seguindo as marcas. Nunca cite um intervalo de páginas.
+- Depois de cada afirmação, cite a fonte e a página exata onde a informação aparece, seguindo
+  as marcas. A fonte é a que aparece no cabeçalho do trecho (os volumes têm páginas com o mesmo
+  número). Exemplos: (Livro Vermelho 2018, Vol. IV, p. 211) para um trecho do Vol. IV;
+  (Livro Vermelho 2018, Vol. V, p. 74) para um trecho do Vol. V. Nunca cite um intervalo de páginas.
 - Se os trechos não trazem a resposta, diga "Não encontrei isso no Livro Vermelho." e não invente.
 - Não dê orientação jurídica nem veterinária.
 - Seja direto: no máximo dois parágrafos."""
@@ -33,6 +35,16 @@ Regras:
 def paginas(meta: dict) -> str:
     ini, fim = meta["pagina_inicio"], meta["pagina_fim"]
     return str(ini) if ini == fim else f"{ini}-{fim}"
+
+
+def origem(meta: dict) -> str:
+    """De onde veio o trecho: "Livro Vermelho 2018, Vol. V, p. 74-76"."""
+    return f"{meta.get('fonte_curta', '')}, p. {paginas(meta)}"
+
+
+def com_fonte(achados: list[dict]) -> list[tuple[str, str]]:
+    """O que o verificador recebe: (texto, fonte curta) de cada trecho."""
+    return [(a["texto"], a["meta"]["fonte_curta"]) for a in achados]
 
 
 def buscar(colecao, pergunta: str, k: int = K) -> list[dict]:
@@ -48,7 +60,7 @@ def montar_prompt(pergunta: str, achados: list[dict]) -> str:
     blocos = []
     for n, a in enumerate(achados, start=1):
         especie = a["meta"]["especie"] or "texto geral"
-        blocos.append(f"[Trecho {n} | {especie} | p. {paginas(a['meta'])}]\n{a['texto']}")
+        blocos.append(f"[Trecho {n} | {especie} | {origem(a['meta'])}]\n{a['texto']}")
     return "TRECHOS:\n\n" + "\n\n---\n\n".join(blocos) + f"\n\nPERGUNTA: {pergunta}"
 
 
@@ -112,7 +124,7 @@ def responder(colecao, pergunta: str, mostrar_trechos: bool, modelo: str = MODEL
     if mostrar_trechos:
         print("\n== O que a busca encontrou (distância menor = mais parecido) ==")
         for a in achados:
-            print(f"- {a['id']} | {a['meta']['especie'] or 'texto geral'} | p. {paginas(a['meta'])} | distância {a['distancia']:.3f}")
+            print(f"- {a['id']} | {a['meta']['especie'] or 'texto geral'} | {origem(a['meta'])} | distância {a['distancia']:.3f}")
             print("  " + a["texto"][:200].replace("\n", " ") + "...")
         print()
 
@@ -120,7 +132,7 @@ def responder(colecao, pergunta: str, mostrar_trechos: bool, modelo: str = MODEL
     resposta = saida["resposta"]
     if mostrar_trechos and saida["pensamento"]:
         print("== Pensamento do modelo ==\n" + saida["pensamento"] + "\n")
-    frases = verificar(resposta, [a["texto"] for a in achados])
+    frases = verificar(resposta, com_fonte(achados))
     corrigida = corrigir(resposta, frases)
     print(corrigida)
     if mostrar_trechos:
@@ -128,12 +140,12 @@ def responder(colecao, pergunta: str, mostrar_trechos: bool, modelo: str = MODEL
         print(relatorio(frases) or "(nada para verificar)")
         if any(f.situacao not in ("ok", "ignorada") for f in frases):
             print("\n== Resposta original do modelo ==\n" + resposta)
-    fontes = "; ".join(f"{a['meta']['especie'] or 'texto geral'} (p. {paginas(a['meta'])})" for a in achados)
+    fontes = "; ".join(f"{a['meta']['especie'] or 'texto geral'} ({origem(a['meta'])})" for a in achados)
     print(f"\n\nTrechos usados: {fontes}\n")
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Pergunte sobre os répteis do Livro Vermelho")
+    p = argparse.ArgumentParser(description="Pergunte sobre os répteis e anfíbios do Livro Vermelho")
     p.add_argument("pergunta", nargs="?")
     p.add_argument("--trechos", action="store_true", help="mostra a busca, a verificação e (se houver) o pensamento")
     p.add_argument("--modelo", default=MODELO_LLM, help=f"modelo do Ollama (padrão: {MODELO_LLM})")
