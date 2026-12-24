@@ -1,0 +1,122 @@
+﻿id,nome_cientifico,nome_comum,grupo,ordem,familia,categoria,possivelmente_extinta,criterio,fonte,pagina
+caretta-caretta,Caretta caretta,"tartaruga-cabeçuda, carebadura, careba-amarela, tartaruga-amarela, tartaruga-mestiça, tartaruga-avó, avó-de-aruanã",répteis,Testudines,Cheloniidae,EN,0,A2abcd,"Livro Vermelho 2018, Vol. IV",20
+chelonia-mydas,Chelonia mydas,"tartaruga-verde, aruanã, tartaruga-do-mar, depeia, jereba, suçuarana, tartaruga-pedrês",répteis,Testudines,Cheloniidae,VU,0,A2ab,"Livro Vermelho 2018, Vol. IV",26
+eretmochelys-imbricata,Eretmochelys imbricata,"tartaruga de pente, tartaruga de escamas",répteis,Testudines,Cheloniidae,CR,0,A2abcde,"Livro Vermelho 2018, Vol. IV",31
+lepidochelys-olivacea,Lepidochelys olivacea,"tartaruga-oliva, tartaruga pequena,tartaruga-comum, xibirro",répteis,Testudines,Cheloniidae,EN,0,A2abcde,"Livro Vermelho 2018, Vol. IV",36
+dermochelys-coriacea,Dermochelys coriacea,"tartaruga-de couro, tartaruga-gigante, careba-mole, careba-gigante, tartaruga-de-leste, tartaruga-preta, tartaruga-de-cerro, tartaruga-de-quilha",répteis,Testudines,Dermochelyidae,CR,0,A2ab,"Livro Vermelho 2018, Vol. IV",42
+mesoclemmys-hogei,Mesoclemmys hogei,"cágado-de-hogei, cágado-do-paraíba, cágado, cágado-de-hoge, cágado-do-paraíba-do-sul",répteis,Testudines,Chelidae,CR,0,A4bc,"Livro Vermelho 2018, Vol. IV",47
+dactyloa-nasofrontalis,Dactyloa nasofrontalis,"Papa-vento, calanguinho",répteis,Squamata,Dactyloidae,VU,0,D2,"Livro Vermelho 2018, Vol. IV",50
+dactyloa-pseudotigrina,Dactyloa pseudotigrina,"papa-vento, calanguinho",répteis,Squamata,Dactyloidae,VU,0,D2,"Livro Vermelho 2018, Vol. IV",52
+bachia-didactyla,Bachia didactyla,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",54
+bachia-psamophila,Bachia psamophila,,répteis,Squamata,Gymnophthalmidae,CR,0,A2c,"Livro Vermelho 2018, Vol. IV",56
+calyptommatus-leiolepis,Calyptommatus leiolepis,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",59
+calyptommatus-nicterus,Calyptommatus nicterus,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",61
+calyptommatus-sinebrachiatus,Calyptommatus sinebrachiatus,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",63
+colobodactylus-dalcyanus,Colobodactylus dalcyanus,lagartinho-do-folhedo,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",66
+heterodactylus-lundii,Heterodactylus lundii,"cobra-de-pé, briba, cobrinha, calango-que-vira-cobra, cobra-de-vidro",répteis,Squamata,Gymnophthalmidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",68
+heterodactylus-septentrionalis,Heterodactylus septentrionalis,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",71
+leposoma-annectans,Leposoma annectans,,répteis,Squamata,Gymnophthalmidae,VU,0,"B1ab(ii,iii)","Livro Vermelho 2018, Vol. IV",73
+leposoma-baturitensis,Leposoma baturitensis,,répteis,Squamata,Gymnophthalmidae,EN,0,B2ab(iii),"Livro Vermelho 2018, Vol. IV",75
+leposoma-nanodactylus,Leposoma nanodactylus,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",77
+leposoma-puk,Leposoma puk,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",80
+placosoma-cipoense,Placosoma cipoense,lagartinho-do-cipó,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",82
+procellosaurinus-tetradactylus,Procellosaurinus tetradactylus,,répteis,Squamata,Gymnophthalmidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",85
+enyalius-erythroceneus,Enyalius erythroceneus,papa-vento-da-chapada,répteis,Squamata,Leiosauridae,CR,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",87
+liolaemus-arambarensis,Liolaemus arambarensis,lagartixa-das-dunas,répteis,Squamata,Liolaemidae,EN,0,"B1ab(ii,iii)","Livro Vermelho 2018, Vol. IV",89
+liolaemus-lutzae,Liolaemus lutzae,"lagartinho-branco-da-areia, lagartinho-da-praia",répteis,Squamata,Liolaemidae,CR,0,A4ac,"Livro Vermelho 2018, Vol. IV",91
+liolaemus-occipitalis,Liolaemus occipitalis,lagartixa-da-praia,répteis,Squamata,Liolaemidae,VU,0,"B1ab(ii,iii)","Livro Vermelho 2018, Vol. IV",95
+brasiliscincus-caissara,Brasiliscincus caissara,calango-liso-da-restinga,répteis,Squamata,Mabuyidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",97
+homonota-uruguayensis,Homonota uruguayensis,gecko-do-campo,répteis,Squamata,Phyllodactylidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",100
+coleodactylus-natalensis,Coleodactylus natalensis,lagarto-de-folhiço,répteis,Squamata,Sphaerodactylidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",102
+gonatodes-tapajonicus,Gonatodes tapajonicus,,répteis,Squamata,Sphaerodactylidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",104
+ameiva-parecis,Ameiva parecis,calango,répteis,Squamata,Teiidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",106
+ameivula-abaetensis,Ameivula abaetensis,"Lagartinho-de-abaeté, lagartixa-de-abaeté",répteis,Squamata,Teiidae,EN,0,A2ac+3ac,"Livro Vermelho 2018, Vol. IV",108
+ameivula-littoralis,Ameivula littoralis,"lagarto-da-cauda-verde, calango",répteis,Squamata,Teiidae,EN,0,"A2c; B2ab(ii,iii)","Livro Vermelho 2018, Vol. IV",112
+ameivula-nativo,Ameivula nativo,"lagartinho-de-Linhares, lagartinho-nativo",répteis,Squamata,Teiidae,EN,0,A2ac,"Livro Vermelho 2018, Vol. IV",115
+contomastix-vacariensis,Contomastix vacariensis,"lagartixa-pintada, lagartinho-pintado, lagartinho-de-vacaria",répteis,Squamata,Teiidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",118
+kentropyx-vanzoi,Kentropyx vanzoi,calango,répteis,Squamata,Teiidae,VU,0,A2c,"Livro Vermelho 2018, Vol. IV",121
+eurolophosaurus-amathites,Eurolophosaurus amathites,,répteis,Squamata,Tropiduridae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",123
+stenocercus-azureus,Stenocercus azureus,"iguaninha-azul, lagarto-das-pedras",répteis,Squamata,Tropiduridae,EN,0,A2c,"Livro Vermelho 2018, Vol. IV",125
+stenocercus-dumerilii,Stenocercus dumerilii,,répteis,Squamata,Tropiduridae,VU,0,A2c,"Livro Vermelho 2018, Vol. IV",128
+tropidurus-erythrocephalus,Tropidurus erythrocephalus,calango,répteis,Squamata,Tropiduridae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",130
+tropidurus-hygomi,Tropidurus hygomi,calango,répteis,Squamata,Tropiduridae,VU,0,A2bc,"Livro Vermelho 2018, Vol. IV",132
+tropidurus-imbituba,Tropidurus imbituba,,répteis,Squamata,Tropiduridae,CR,0,B2ab(iii),"Livro Vermelho 2018, Vol. IV",135
+tropidurus-psammonastes,Tropidurus psammonastes,calango,répteis,Squamata,Tropiduridae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",137
+amphisbaena-arda,Amphisbaena arda,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",139
+amphisbaena-frontalis,Amphisbaena frontalis,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",141
+amphisbaena-nigricauda,Amphisbaena nigricauda,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",143
+amphisbaena-supernumeraria,Amphisbaena supernumeraria,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",145
+amphisbaena-uroxena,Amphisbaena uroxena,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",147
+leposternon-kisteumacheri,Leposternon kisteumacheri,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",149
+leposternon-octostegum,Leposternon octostegum,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",151
+leposternon-scutigerum,Leposternon scutigerum,cobra-de-duas-cabeças,répteis,Squamata,Amphisbaenidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",153
+amerotyphlops-amoipira,Amerotyphlops amoipira,cobra-cega-das-dunas,répteis,Squamata,Typhlopidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",155
+amerotyphlops-paucisquamus,Amerotyphlops paucisquamus,,répteis,Squamata,Typhlopidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",157
+amerotyphlops-yonenagae,Amerotyphlops yonenagae,cobra-cega-do-são-francisco,répteis,Squamata,Typhlopidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",159
+tropidophis-grapiuna,Tropidophis grapiuna,,répteis,Squamata,Tropidophiidae,VU,0,"B2ab(i,iii)","Livro Vermelho 2018, Vol. IV",162
+corallus-cropanii,Corallus cropanii,jiboia-amarela,répteis,Squamata,Boidae,VU,0,D1,"Livro Vermelho 2018, Vol. IV",164
+apostolepis-arenaria,Apostolepis arenaria,cobra-rainha-do-são-francisco,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",166
+apostolepis-gaboi,Apostolepis gaboi,cobra-rainha-das-dunas,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",169
+apostolepis-quirogai,Apostolepis quirogai,,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",171
+apostolepis-serrana,Apostolepis serrana,cobra-rainha-da-serra-do-roncador,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",173
+apostolepis-striata,Apostolepis striata,cobra-rainha-estriada,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",175
+atractus-caete,Atractus caete,cobra-da-terra-da-floresta,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",177
+atractus-hoogmoedi,Atractus hoogmoedi,,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",179
+atractus-ronnie,Atractus ronnie,cobra-da-terra-dos-brejos,répteis,Squamata,Dipsadidae,EN,0,"B1ab(i,ii,iii)","Livro Vermelho 2018, Vol. IV",181
+atractus-serranus,Atractus serranus,,répteis,Squamata,Dipsadidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",183
+atractus-thalesdelemai,Atractus thalesdelemai,cobra-da-terra-do-sul,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",185
+calamodontophis-paucidens,Calamodontophis paucidens,cobra-espada-dos-pampas,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",188
+calamodontophis-ronaldoi,Calamodontophis ronaldoi,cobra-espada-do-paraná,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",190
+ditaxodon-taeniatus,Ditaxodon taeniatus,parelheira-listrada-do-campo,répteis,Squamata,Dipsadidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",192
+echinanthera-cephalomaculata,Echinanthera cephalomaculata,,répteis,Squamata,Dipsadidae,VU,0,D2,"Livro Vermelho 2018, Vol. IV",195
+hydrodynastes-melanogigas,Hydrodynastes melanogigas,cobra-d´água-grande-do-tocantins,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",197
+phalotris-multipunctatus,Phalotris multipunctatus,fura-terra-pintada,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",199
+philodryas-livida,Philodryas livida,,répteis,Squamata,Dipsadidae,VU,0,A2c,"Livro Vermelho 2018, Vol. IV",201
+rodriguesophis-chui,Rodriguesophis chui,muçurana-nariguda-das-dunas,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",204
+rodriguesophis-scriptorcibatus,Rodriguesophis scriptorcibatus,muçurana-nariguda-do-são-francisco,répteis,Squamata,Dipsadidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",206
+bothrops-alcatraz,Bothrops alcatraz,jararaca-de-alcatrazes,répteis,Squamata,Viperidae,CR,0,B1ab(iii)+2ab(iii),"Livro Vermelho 2018, Vol. IV",208
+bothrops-insularis,Bothrops insularis,jararaca-ilhôa,répteis,Squamata,Viperidae,CR,0,B1ab(v)+2ab(v),"Livro Vermelho 2018, Vol. IV",211
+bothrops-muriciensis,Bothrops muriciensis,jararacuçu-de-murici,répteis,Squamata,Viperidae,EN,0,"B1ab(iii,v)+2ab(iii,v)","Livro Vermelho 2018, Vol. IV",213
+bothrops-otavioi,Bothrops otavioi,,répteis,Squamata,Viperidae,CR,0,"B1ab(iii,v)+2ab(iii,v)","Livro Vermelho 2018, Vol. IV",215
+bothrops-pirajai,Bothrops pirajai,jararacuçu-tapete,répteis,Squamata,Viperidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. IV",217
+allobates-brunneus,Allobates brunneus,,anfíbios,Anura,Aromobatidae,CR,0,"B1ab(i,ii,iv,v)+2ab(i,ii,iv,v)","Livro Vermelho 2018, Vol. V",18
+allobates-goianus,Allobates goianus,,anfíbios,Anura,Aromobatidae,EN,0,"B1ab(iii,iv)","Livro Vermelho 2018, Vol. V",20
+allobates-olfersioides,Allobates olfersioides,,anfíbios,Anura,Aromobatidae,VU,0,"B1ab(iii,iv)","Livro Vermelho 2018, Vol. V",23
+brachycephalus-pernix,Brachycephalus pernix,,anfíbios,Anura,Brachycephalidae,CR,0,B1ab(iii)+2ab(iii),"Livro Vermelho 2018, Vol. V",25
+ischnocnema-manezinho,Ischnocnema manezinho,rãzinha-do-folhiço-da-ilha,anfíbios,Anura,Brachycephalidae,VU,0,D2,"Livro Vermelho 2018, Vol. V",27
+melanophryniscus-admirabilis,Melanophryniscus admirabilis,sapinho-admirável-da-barriga-vermelha,anfíbios,Anura,Bufonidae,CR,0,B1ab(iii)+2ab(iii),"Livro Vermelho 2018, Vol. V",30
+melanophryniscus-cambaraensis,Melanophryniscus cambaraensis,sapinho-verde-de-barriga-vermelha,anfíbios,Anura,Bufonidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",33
+melanophryniscus-dorsalis,Melanophryniscus dorsalis,sapinho-da-barriga-vermelha,anfíbios,Anura,Bufonidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",36
+melanophryniscus-macrogranulosus,Melanophryniscus macrogranulosus,sapinho-narigudo-de-barriga-vermelha,anfíbios,Anura,Bufonidae,EN,0,B2ab(iii),"Livro Vermelho 2018, Vol. V",38
+melanophryniscus-setiba,Melanophryniscus setiba,sapinho-da-restinga,anfíbios,Anura,Bufonidae,CR,0,B1ab(iii)+2ab(iii),"Livro Vermelho 2018, Vol. V",41
+holoaden-bradei,Holoaden bradei,"rãzinha-verrugosa-da-serra-de-brade, sapinho-manicure",anfíbios,Anura,Craugastoridae,CR,0,A2a,"Livro Vermelho 2018, Vol. V",43
+holoaden-luederwaldti,Holoaden luederwaldti,rãzinha-verrugosa-da-serra-de-luederwaldt,anfíbios,Anura,Craugastoridae,EN,0,"B1ab(iii,iv)","Livro Vermelho 2018, Vol. V",45
+cycloramphus-diringshofeni,Cycloramphus diringshofeni,rã-de-cachoeira,anfíbios,Anura,Cycloramphidae,CR,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",48
+cycloramphus-faustoi,Cycloramphus faustoi,,anfíbios,Anura,Cycloramphidae,CR,0,B1ab(iii)+2ab(iii),"Livro Vermelho 2018, Vol. V",50
+cycloramphus-ohausi,Cycloramphus ohausi,,anfíbios,Anura,Cycloramphidae,EN,0,B1ab(v),"Livro Vermelho 2018, Vol. V",53
+thoropa-petropolitana,Thoropa petropolitana,rã-da-pedra,anfíbios,Anura,Cycloramphidae,EN,0,A2b,"Livro Vermelho 2018, Vol. V",55
+thoropa-saxatilis,Thoropa saxatilis,rã-das-pedras,anfíbios,Anura,Cycloramphidae,VU,0,"B1ab(i,iii,iv)","Livro Vermelho 2018, Vol. V",57
+adelophryne-maranguapensis,Adelophryne maranguapensis,,anfíbios,Anura,Eleutherodactylidae,VU,0,D2,"Livro Vermelho 2018, Vol. V",60
+aparasphenodon-pomba,Aparasphenodon pomba,perereca,anfíbios,Anura,Hylidae,CR,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",62
+bokermannohyla-vulcaniae,Bokermannohyla vulcaniae,,anfíbios,Anura,Hylidae,CR,0,B1ab(iii)+2ab(iii),"Livro Vermelho 2018, Vol. V",64
+hypsiboas-curupi,Hypsiboas curupi,,anfíbios,Anura,Hylidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",67
+hypsiboas-cymbalum,Hypsiboas cymbalum,,anfíbios,Anura,Hylidae,CR,1,A2a; B1ac(iv),"Livro Vermelho 2018, Vol. V",69
+hypsiboas-semiguttatus,Hypsiboas semiguttatus,,anfíbios,Anura,Hylidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",71
+ololygon-alcatraz,Ololygon alcatraz,Perereca-de-alcatrazes,anfíbios,Anura,Hylidae,CR,0,"B1ab(i,iii)+2ab(ii,iii)","Livro Vermelho 2018, Vol. V",74
+ololygon-faivovichi,Ololygon faivovichi,,anfíbios,Anura,Hylidae,VU,0,D2,"Livro Vermelho 2018, Vol. V",77
+ololygon-peixotoi,Ololygon peixotoi,pererequinha-da-queimada-grande-de-peixoto,anfíbios,Anura,Hylidae,CR,0,B1ab(v)+2ab(v),"Livro Vermelho 2018, Vol. V",79
+phyllodytes-gyrinaethes,Phyllodytes gyrinaethes,,anfíbios,Anura,Hylidae,CR,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",82
+scinax-duartei,Scinax duartei,,anfíbios,Anura,Hylidae,VU,0,D2,"Livro Vermelho 2018, Vol. V",84
+xenohyla-truncata,Xenohyla truncata,perereca-de-bromélia,anfíbios,Anura,Hylidae,EN,0,"B1ab(ii,iii)+2ab(ii,iii)","Livro Vermelho 2018, Vol. V",87
+crossodactylus-dantei,Crossodactylus dantei,,anfíbios,Anura,Hylodidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",89
+crossodactylus-lutzorum,Crossodactylus lutzorum,,anfíbios,Anura,Hylodidae,CR,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",91
+paratelmatobius-lutzii,Paratelmatobius lutzii,"rãzinha-de-barriga-colorida, rãzinha-da-montanha-da-barriga-pintalgada",anfíbios,Anura,Leptodactylidae,CR,0,A2a,"Livro Vermelho 2018, Vol. V",93
+physalaemus-caete,Physalaemus caete,,anfíbios,Anura,Leptodactylidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",95
+physalaemus-maximus,Physalaemus maximus,,anfíbios,Anura,Leptodactylidae,VU,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",97
+physalaemus-soaresi,Physalaemus soaresi,rãzinha,anfíbios,Anura,Leptodactylidae,CR,0,"B1ab(i,ii,iii,iv)+2ab(i,ii,iii,iv)","Livro Vermelho 2018, Vol. V",100
+chiasmocleis-alagoanus,Chiasmocleis alagoanus,,anfíbios,Anura,Microhylidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",103
+proceratophrys-moratoi,Proceratophrys moratoi,sapo-da-terra,anfíbios,Anura,Odontophrynidae,EN,0,"B1ab(i,iii)","Livro Vermelho 2018, Vol. V",105
+proceratophrys-palustris,Proceratophrys palustris,,anfíbios,Anura,Odontophrynidae,CR,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",107
+proceratophrys-sanctaritae,Proceratophrys sanctaritae,sapo-folha,anfíbios,Anura,Odontophrynidae,CR,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",109
+agalychnis-granulosa,Agalychnis granulosa,,anfíbios,Anura,Phyllomedusidae,VU,0,"B1ab(iii,iv)","Livro Vermelho 2018, Vol. V",112
+bolitoglossa-paraensis,Bolitoglossa paraensis,salamandra,anfíbios,Caudata,Plethodontidae,EN,0,B1ab(iii),"Livro Vermelho 2018, Vol. V",114
