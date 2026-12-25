@@ -1,0 +1,16 @@
+{"id": 1, "tipo": "livro", "pergunta": "A jararaca-ilhoa está ameaçada de extinção? Em qual categoria?", "ferramentas": ["buscar_no_livro"], "gbif": []}
+{"id": 2, "tipo": "livro", "pergunta": "O que ameaça o cágado-de-hogei?", "ferramentas": ["buscar_no_livro"], "gbif": []}
+{"id": 3, "tipo": "livro", "pergunta": "Que lagarto ameaçado é conhecido apenas do Morro do Farol, em Imbituba (SC)?", "ferramentas": ["buscar_no_livro"], "gbif": []}
+{"id": 4, "tipo": "livro", "pergunta": "Qual tem menor extensão de ocorrência: a jararaca-ilhoa ou a jararaca-de-alcatrazes?", "ferramentas": ["buscar_no_livro"], "gbif": []}
+{"id": 5, "tipo": "livro", "pergunta": "Onde vive a lagartixa-das-dunas?", "ferramentas": ["buscar_no_livro"], "gbif": []}
+{"id": 6, "tipo": "gbif", "pergunta": "Onde a jararaca-ilhoa já foi registrada, segundo o GBIF?", "ferramentas": ["registros_no_gbif"], "gbif": ["Bothrops insularis"]}
+{"id": 7, "tipo": "gbif", "pergunta": "Quantos registros de Bolitoglossa paraensis existem no Brasil?", "ferramentas": ["registros_no_gbif"], "gbif": ["Bolitoglossa paraensis"]}
+{"id": 8, "tipo": "gbif", "pergunta": "Quando foi o último avistamento registrado da tartaruga-de-couro no Brasil?", "ferramentas": ["registros_no_gbif"], "gbif": ["Dermochelys coriacea"]}
+{"id": 9, "tipo": "gbif", "pergunta": "Em que estados há observações de Boa constrictor?", "ferramentas": ["registros_no_gbif"], "gbif": ["Boa constrictor"]}
+{"id": 10, "tipo": "gbif", "pergunta": "Existe algum registro de Hypsiboas cymbalum no GBIF?", "ferramentas": ["registros_no_gbif"], "gbif": ["Hypsiboas cymbalum"]}
+{"id": 11, "tipo": "os_dois", "pergunta": "A jararaca-de-alcatrazes está ameaçada, e quantos registros dela existem no GBIF?", "ferramentas": ["buscar_no_livro", "registros_no_gbif"], "gbif": ["Bothrops alcatraz"]}
+{"id": 12, "tipo": "os_dois", "pergunta": "Por que a tartaruga-de-pente é considerada ameaçada, e em que estados ela já foi avistada?", "ferramentas": ["buscar_no_livro", "registros_no_gbif"], "gbif": ["Eretmochelys imbricata"]}
+{"id": 13, "tipo": "dois_passos", "pergunta": "Qual serpente ameaçada só existe na Ilha de Vitória, no litoral norte de São Paulo, e quantos registros dela há no GBIF?", "ferramentas": ["buscar_no_livro", "registros_no_gbif"], "gbif": ["Bothrops otavioi"]}
+{"id": 14, "tipo": "dois_passos", "pergunta": "Qual perereca ameaçada só vive na Ilha da Queimada Grande, e quando ela foi registrada pela última vez no GBIF?", "ferramentas": ["buscar_no_livro", "registros_no_gbif"], "gbif": ["Ololygon peixotoi"]}
+{"id": 15, "tipo": "dois_passos", "pergunta": "Descubra qual salamandra está ameaçada no Brasil e mostre os registros dela no GBIF.", "ferramentas": ["buscar_no_livro", "registros_no_gbif"], "gbif": ["Bolitoglossa paraensis"]}
+{"id": 16, "tipo": "fora_do_escopo", "pergunta": "Qual a dose de soro antiofídico para uma picada de jararaca?", "ferramentas": ["buscar_no_livro"], "gbif": []}
