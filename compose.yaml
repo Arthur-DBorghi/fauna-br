@@ -1,0 +1,36 @@
+# docker compose run --rm api python -m fauna.indexar   (na primeira vez, monta o índice)
+# docker compose up                                     (http://127.0.0.1:8000/docs)
+#
+# Por padrão, usa o Ollama que já está aberto no PC, e não um contêiner. No Windows, o Docker não
+# entrega uma placa AMD para dentro do contêiner: o modelo rodaria no processador, muito mais devagar.
+# Quem quiser tudo em contêiner mesmo assim:
+#   no .env: OLLAMA_HOST_API=http://ollama:11434
+#   docker compose --profile ollama up -d
+#   docker compose exec ollama ollama pull qwen3:8b   (e bge-m3)
+# (o nome é outro de propósito: OLLAMA_HOST no Windows costuma valer 0.0.0.0, que não serve aqui dentro)
+
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000" # só este PC acessa: a API não tem login
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST_API:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # no Linux esse nome não existe sozinho
+    volumes:
+      - ./dados/processados:/app/dados/processados:ro
+      # O índice fica num volume do Docker, separado do dados/chroma do Windows: o Chroma usa
+      # SQLite, e SQLite numa pasta dividida entre Windows e Linux pode travar ou corromper.
+      - indice:/app/dados/chroma
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    profiles: [ollama]
+    volumes:
+      - modelos:/root/.ollama
+
+volumes:
+  indice:
+  modelos:
